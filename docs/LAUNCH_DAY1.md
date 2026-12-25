@@ -1,6 +1,6 @@
 # Day 1 launch checklist and copy
 
-This is for the human. The agent has not posted, submitted a form, or sent any leaderboard update. At the user's explicit request it created the public GitHub repo, pushed the code, and ran the live smoke and app voice tests.
+This is for the human. At the user's explicit request, the agent created and pushed the public GitHub repo, ran the live smoke and app voice tests, and submitted the project leaderboard update on 25 December 2026. The agent has not made a social post, added a social-post link, or submitted the final entry.
 
 ## Current status — evening, 25 December 2026 (IST)
 
@@ -8,7 +8,7 @@ This is for the human. The agent has not posted, submitted a form, or sent any l
 - [x] `pnpm smoke` passed once with no retries: Sarvam 105B chat (456 ms), Sarvam's latest TTS model (1,534 ms), Dictate (771 ms). No warnings or fallbacks surfaced.
 - [x] The real browser flow loaded a spoken coach through `/api/voice` and played a valid 14.72 s WAV. The Hindi voice returned a valid 10.24 s WAV. Audio playback is verified in Chromium; a human should still listen for pronunciation and tone before recording the demo.
 - [x] Public repository: https://github.com/devbulchandani/ek-pal
-- [ ] Send the first leaderboard update (copy in section 5).
+- [x] Project leaderboard update submitted through the official **Send update** form on 25 December 2026 (evening IST), selecting **Sarvam 105B, Bulbul, and Dictate**. The form confirmed submission; review is pending (about 3 hours).
 - [ ] Post #1 (copy in section 6).
 - [ ] Deploy and test on a real phone (M2).
 
@@ -63,9 +63,11 @@ Run `pnpm smoke` again only after changing env values or the server clients, and
 - The agent ran `gh repo create` and pushed the code at the user's request.
 - [ ] In the GitHub UI, confirm `.env.local`, `.private/`, and `.env.localu` (removed) are not in the repo and that no preview model/voice identifier or preview URL appears in code, docs, or history.
 
-## 5. Send the first leaderboard update (human, registered Luma email)
+## 5. Leaderboard update (submitted — reference for the next update)
 
-Use the organiser's leaderboard update form/link from your registration email or Discord. Copy the fields below and use your registered Luma email (not written into the repo):
+The first project update was submitted through the official form with the registered Luma email, the user's name and Discord username, the public repo URL, and **Sarvam 105B + Bulbul + Dictate** selected. Live link and Demo video were left blank because neither exists yet. The form confirmed: *"Update submitted. We've got your update. Review takes about 3 hours."*
+
+The live form had no progress-stage or free-text field. If a later form adds one, this is the accurate current copy:
 
 ```text
 Stage: Building
