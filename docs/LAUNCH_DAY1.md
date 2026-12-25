@@ -1,106 +1,88 @@
 # Day 1 launch checklist and copy
 
-This is for the human. The agent has not posted, pushed, submitted, or touched any account.
+This is for the human. The agent has not posted, submitted a form, or sent any leaderboard update. At the user's explicit request it created the public GitHub repo, pushed the code, and ran the live smoke and app voice tests.
 
-## 1. Verify locally before posting
+## Current status — evening, 25 December 2026 (IST)
+
+- [x] Server secrets are configured in the ignored `.env.local`: API key, preview TTS model, default voice, and a verified Hindi voice.
+- [x] `pnpm smoke` passed once with no retries: Sarvam 105B chat (456 ms), Sarvam's latest TTS model (1,534 ms), Dictate (771 ms). No warnings or fallbacks surfaced.
+- [x] The real browser flow loaded a spoken coach through `/api/voice` and played a valid 14.72 s WAV. The Hindi voice returned a valid 10.24 s WAV. Audio playback is verified in Chromium; a human should still listen for pronunciation and tone before recording the demo.
+- [x] Public repository: https://github.com/devbulchandani/ek-pal
+- [ ] Send the first leaderboard update (copy in section 5).
+- [ ] Post #1 (copy in section 6).
+- [ ] Deploy and test on a real phone (M2).
+
+## 1. Optional local confidence check
 
 - [ ] Open `http://localhost:3000` (not `127.0.0.1`) and confirm the home screen + jar render.
 - [ ] Type `Swiggy 480`, press **Pause before you pay**, and confirm the coach line appears immediately.
-- [ ] Confirm the rule says 1-minute pause and the goal line says about 10% of the ₹5,000 goal.
+- [ ] Press **Hear the pause** and listen for pronunciation/tone. Confirm the rule says 1-minute pause and the goal line says about 10% of the ₹5,000 goal.
 - [ ] Press **Start the 1-minute pause**, confirm **Pay anyway** is locked and counts down, then confirm **Skip & save ₹480** updates the jar and shows the Pause Receipt.
 - [ ] Refresh and confirm the jar still shows ₹480 and the receipt count is 1 paused / 1 skipped.
 - [ ] Try **Medicines 650** and confirm it resolves as a need with no pause and the jar does not change.
 - [ ] Try **It was a need** on a want before starting the timer, and confirm the pause is cancelled.
-- [ ] Switch to हिंदी, run an example, and confirm the coach line is in Devanagari.
+- [ ] Switch to हिंदी, run an example, and confirm the coach line is in Devanagari and the Hindi voice plays.
 - [ ] If a microphone is available, test **Speak**, and test denying permission — the text input must stay usable.
 
-## 2. Add server secrets locally (never paste them into chat or commit them)
+## 2. Secrets (already configured — do not paste them anywhere else)
 
-The ignored `.env.local` has been created with the env shape already in place and secrets left blank. In your editor, open:
+The ignored `.env.local` already holds the API key and preview TTS settings. TTS model/voice values come from the local preview-access notes and must never be copied into a tracked file, screenshot, post, or chat.
 
-`/Users/devbulchandani/ek pal/.env.local`
+Keep these local-only:
 
-Fill:
-
-```dotenv
-SARVAM_API_KEY=your_server_key_from_indus
-SARVAM_TTS_MODEL=the_preview_model_id_from_your_local_preview_access_notes
-SARVAM_TTS_SPEAKER=the_default_voice_from_your_local_preview_access_notes
-SARVAM_TTS_LANGUAGE=en-IN
-SARVAM_CHAT_MODEL=sarvam-105b-conversations
-SARVAM_DICTATE_LANGUAGE=en-IN
-SARVAM_TTS_TIMEOUT_MS=90000
-SARVAM_TTS_MAX_TEXT_CHARS=500
-SARVAM_TTS_FALLBACK_MODEL=
+```text
+SARVAM_API_KEY
+SARVAM_TTS_MODEL
+SARVAM_TTS_SPEAKER
+SARVAM_TTS_SPEAKER_HI
+SARVAM_TTS_FALLBACK_MODEL (optional; currently blank)
 ```
 
-Optional, if your preview access notes name per-language speakers or a stable fallback model:
+`NEXT_PUBLIC_APP_NAME` and `NEXT_PUBLIC_APP_URL` are public metadata. Change `NEXT_PUBLIC_APP_URL` to the production HTTPS origin before deploying. Language env values apply to English/default requests; Hindi UI requests use `hi-IN`.
 
-```dotenv
-SARVAM_TTS_SPEAKER_EN=
-SARVAM_TTS_SPEAKER_HI=
-SARVAM_TTS_FALLBACK_MODEL=
-SARVAM_TTS_FALLBACK_SPEAKER_EN=
-SARVAM_TTS_FALLBACK_SPEAKER_HI=
-```
+If the preview notes' local `.private/` directory is missing, restore it locally. It is gitignored and must never be pushed.
 
-`NEXT_PUBLIC_APP_NAME=Ek Pal` and `NEXT_PUBLIC_APP_URL=http://localhost:3000` are public metadata values. Before deploying, change `NEXT_PUBLIC_APP_URL` to the production HTTPS origin. The language env values apply to English/default requests; Hindi UI requests use `hi-IN`.
+## 3. Live smoke (already completed — don't spend credits repeating it)
 
-Do not put any of these values in a tracked file, screenshot, post, or terminal recording. `.env.local` is ignored by git.
+`pnpm smoke` was run once. It made at most three live calls, once each:
 
-## 3. Run the one-shot live smoke
+| Call | Result | Latency |
+|---|---|---|
+| Sarvam 105B chat completion | OK | 456 ms |
+| Sarvam's latest TTS model | OK, valid 4.0 s WAV | 1,534 ms |
+| Dictate | OK (transcribed the TTS clip) | 771 ms |
 
-Restart `pnpm dev` after editing `.env.local` (or let it reload). Then:
+No warnings were surfaced and no calls were retried. App-level checks additionally verified the real `/api/coach` path (`usedFallback: false`) and browser playback through `/api/voice` (HTTP 200, about 7.3 s, 14.72 s WAV). The configured Hindi voice returned HTTP 200 in about 2.4 s with a valid 10.24 s WAV and no route warnings.
 
-```bash
-pnpm smoke
-```
+Run `pnpm smoke` again only after changing env values or the server clients, and never in a loop.
 
-This makes at most three live calls, once each: one 105B chat call, one call to Sarvam's latest TTS model, and one Dictate call. It prints latencies, request IDs, and warnings only. Do not loop it.
+## 4. Public repository (done — verify once in the GitHub UI)
 
-Record what actually happened. If any call fails, leave the UI honest (it falls back to text/local reading) and fix the env or upstream issue before claiming that part works.
+- Repository: https://github.com/devbulchandani/ek-pal
+- Default branch: `main`.
+- The agent ran `gh repo create` and pushed the code at the user's request.
+- [ ] In the GitHub UI, confirm `.env.local`, `.private/`, and `.env.localu` (removed) are not in the repo and that no preview model/voice identifier or preview URL appears in code, docs, or history.
 
-Only after the smoke passes and you have heard the default audio path work should you use wording like “spoken with Sarvam's latest TTS model”. Until then, say “wired” rather than “verified”.
+## 5. Send the first leaderboard update (human, registered Luma email)
 
-## 4. Push a public repository (manual)
-
-- [ ] Create a public GitHub repository (for example `ek-pal`) from the GitHub UI/CLI on your account. Do not ask the agent to use your GitHub account.
-- [ ] Check `git status` and `git log` locally.
-- [ ] Add the remote and push `main`.
-- [ ] In the GitHub UI, verify `.env.local`, `.private/`, audio files, and secrets are not in the repo. The `.gitignore` already excludes them.
-- [ ] Copy the public repo URL into the two places below marked `<PUBLIC_REPO_URL>`.
-
-## 5. Send the first leaderboard update (manual, use your registered Luma email)
-
-Use the organiser's leaderboard update form/link from your registration email or Discord. The agent cannot access it. Send one of these honest versions:
-
-**Use this only after the repo is public and the live smoke has passed:**
+Use the organiser's leaderboard update form/link from your registration email or Discord. Copy the fields below and use your registered Luma email (not written into the repo):
 
 ```text
 Stage: Building
-Email: [your registered Luma email — do not put it in the repo]
 Project: Ek Pal (एक पल) — one calm pause before UPI impulse spending
-Progress: Built the first working slice: text + optional voice capture, Sarvam 105B reading with deterministic fallback, simple pause rules, and a spoken coach using Sarvam's latest TTS model. Local savings jar and pause receipts work on mobile. Public live link and production phone test are next.
-Sarvam products wired: Sarvam 105B chat completions, Sarvam's latest TTS model, Dictate.
-Repo: <PUBLIC_REPO_URL>
+Progress: Built and live-verified the first slice: text + optional voice capture, Sarvam 105B reading with deterministic fallback, simple pause rules, a spoken coach using Sarvam's latest TTS model, a local savings jar, and pause receipts. The core loop works on a mobile viewport. Public live link and real-phone test are next.
+Sarvam products used: Sarvam 105B chat completions, Sarvam's latest TTS model, Dictate.
+Repo: https://github.com/devbulchandani/ek-pal
 Live link: coming in the next milestone
 ```
 
-**Use this if you have not yet added keys or run live smoke:**
+If you want to recognise the person who tested the preview voice, keep that note factual: audio was generated and played; a human listening pass for pronunciation is still recommended before the demo video.
 
-```text
-Stage: Started
-Email: [your registered Luma email — do not put it in the repo]
-Project: Ek Pal (एक पल) — one calm pause before UPI impulse spending
-Progress: Core loop is built and unit-tested locally against mocks: purchase input, deterministic pause rules, local savings jar, and receipts. Sarvam 105B, Dictate, and Sarvam's latest TTS model are wired in the server routes; live verification is next.
-Repo: <PUBLIC_REPO_URL>
-```
+## 6. First post (human) — choose one, not both
 
-## 6. First post (manual) — one of these, not both
+Use this now; the live smoke and browser audio playback have passed. Keep the exact handles and hashtag.
 
-Use this after the live smoke passes. Keep the exact handles and hashtag.
-
-**X / Twitter (under 280 characters):**
+**X / Twitter (279 characters):**
 
 ```text
 Day 1 of #SarvamYearEndHackathon: I'm building Ek Pal — one calm pause before too-fast UPI spending. Say or type a purchase, get a gentle rule-based pause, and hear a short note via Sarvam's latest TTS model. Core loop is running locally; live link next. @SarvamAI @SarvamForDevs
@@ -113,18 +95,19 @@ Day 1 of #SarvamYearEndHackathon
 
 I'm building Ek Pal (एक पल): a tiny pause button before an impulsive UPI purchase. No blocked payments, no shame — just one deliberate moment before you pay.
 
-Say or type what you're buying. Sarvam 105B reads the purchase, a simple rule sets the pause, and Sarvam's latest TTS model can speak a calm coach line. Skip and the amount lands in a local “future me” jar; pay after the pause and Ek Pal logs it without judgement.
+Say or type what you're buying. Sarvam 105B reads the purchase, a simple rule sets the pause, and Sarvam's latest TTS model speaks a calm coach line. Skip and the amount lands in a local “future me” jar; pay after the pause and Ek Pal logs it without judgement.
 
-The core loop is running locally today. Next: public link, real phone test, and the live voice smoke. The jar is a commitment ledger, not a bank account.
+The core loop is live-verified locally and the repo is public: https://github.com/devbulchandani/ek-pal
+Next: public link and a real phone test. The jar is a commitment ledger, not a bank account.
 
 @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
 ```
 
-If you have not run live smoke yet, replace “and hear a short note via Sarvam's latest TTS model” with “with a spoken coach wired for Sarvam's latest TTS model” and do not claim you heard it. Never name the preview model or share a preview link.
+Public wording for voice is exactly **Sarvam's latest TTS model**. Never name the preview model, voice IDs, version, or share a preview link.
 
 ## 7. Never include in public
 
-- The preview model's identifier, version, endpoint details, or preview docs URL.
+- The preview model's identifier, version, endpoint details, voice IDs, or preview docs URL.
 - Any screenshot or terminal output showing `.env.local`, API keys, or model identifiers.
 - “We saved your money”, “bank”, “auto-save”, “blocks UPI”, or any claim of real money movement.
 - Claims that a live call works before it has actually succeeded.
@@ -132,6 +115,6 @@ If you have not run live smoke yet, replace “and hear a short note via Sarvam'
 
 ## 8. After M0 + M1 (what comes next)
 
-- Deploy to Vercel (or equivalent Node host) with server-only env vars; verify on a real phone over HTTPS.
-- Run the live voice loop on the deployed URL and record real latency, warnings, request IDs, and fallbacks.
-- Then proceed with M2 in `AGENTS.md`, and re-check the official hackathon page/FAQ and Discord before final submission.
+- Deploy to Vercel (or equivalent Node host) with server-only env vars; set `NEXT_PUBLIC_APP_URL` to the production origin; verify on a real phone over HTTPS.
+- Test the live voice loop, mic capture, Dictate, and spoken coach on the deployed URL; record latency, warnings, request IDs, and fallbacks.
+- Then proceed with M2 in `AGENTS.md`, re-check the official hackathon page/FAQ and Discord before final submission, and keep the feedback form and final entry human-submitted.

@@ -2,6 +2,8 @@
 
 **UPI is instant. Take one pause.**
 
+**Repo:** https://github.com/devbulchandani/ek-pal
+
 Ek Pal is a mobile-first PWA that adds one calm, intentional pause before an impulsive UPI purchase. Say or type what you are about to buy. Ek Pal reads it, applies a simple pause rule, speaks a short coach line, and lets you decide: skip and mark the amount in a virtual jar, or pay anyway after the pause.
 
 It is **not** a bank, wallet, or payment app. It has no UPI access, no real-money movement, no login, no database, and no analytics.
@@ -179,10 +181,12 @@ docs/LAUNCH_DAY1.md        human checklist + first update/post drafts
 
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` were run locally for this skeleton.
 - All 96 automated tests ran against pure logic, an in-memory storage shim, and mocked `fetch`; no live Sarvam calls were made by tests.
-- Live smoke against Sarvam is **pending a server API key and the preview TTS model env value**. Add them to `.env.local` and run `pnpm smoke` once; record the real latencies, warnings, and request IDs in your notes. Do not claim a live call has been verified before that run succeeds.
+- **Live verification (evening IST):** the one-shot `pnpm smoke` succeeded once with no retries: Sarvam 105B chat in 456 ms, Sarvam's latest TTS model in 1,534 ms, and Dictate in 771 ms. No warnings or fallbacks surfaced.
+- **App-level live verification:** `/api/coach` returned a real 105B reading (`usedFallback: false`) for `Swiggy pe 480 ka order` in about 0.58 s. The browser then loaded the spoken note through `/api/voice` (HTTP 200 in about 7.3 s) and played a valid 14.72 s WAV. A separate Hindi request from the verified Hindi voice returned HTTP 200 in about 2.4 s with a valid 10.24 s WAV and no route warnings.
+- These are single-run measurements and will vary. Live calls remain manual/opt-in; the tests and build never spend credits.
 
 ## What's next (M2)
 
-The next milestone is the public, phone-tested voice loop: add real keys, run the manual smoke, deploy to Vercel with server-only env vars, test voice capture + Dictate + the spoken pause on a phone, and verify no secret leaks into the client bundle. Track choice, leaderboard update, and final submission remain human decisions.
+The next milestone is the public, phone-tested loop: deploy to Vercel with server-only env vars, test voice capture + Dictate + the spoken pause on a real phone, and verify no secret leaks into the client bundle. Track choice, leaderboard update, and final submission remain human decisions.
 
 Built for the **Sarvam Year-End Hackathon**.
