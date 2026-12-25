@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# tests
+coverage/
+
+# local secrets, preview access and recordings
+.env
+.env*.local
+!.env.example
+.private/
+*.pem
+*.wav
+*.mp3
+*.m4a
+*.webm
+
+# misc
+.DS_Store
+*.log
+.vercel/
