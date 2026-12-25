@@ -17,6 +17,19 @@ import { resolve } from "node:path";
 const LIVE = process.argv.includes("--live");
 const BASE_URL = "https://api.sarvam.ai";
 const ENV_PATH = resolve(process.cwd(), ".env.local");
+const CATEGORIES = [
+  "food_delivery",
+  "quick_commerce",
+  "cafe",
+  "groceries",
+  "shopping",
+  "entertainment",
+  "travel",
+  "health",
+  "bills",
+  "other",
+];
+const KINDS = ["need", "want", "habit"];
 
 function loadEnvLocal() {
   let raw = "";
@@ -130,7 +143,7 @@ async function run() {
             {
               role: "system",
               content:
-                "You are the reading layer for Ek Pal. Return ONLY one JSON object with keys merchant, amountPaise, category, kind, reason, coachLine, confidence. amountPaise is integer paise or null; never guess. kind is need, want or habit. Do not compute a pause length.",
+                `You are the reading layer for Ek Pal. Return ONLY one JSON object with keys merchant, amountPaise, category, kind, reason, coachLine, confidence. amountPaise is integer paise or null; never guess. category is one of ${CATEGORIES.join(", ")}. kind is need, want or habit. Do not compute a pause length.`,
             },
             {
               role: "user",
@@ -167,9 +180,25 @@ async function run() {
             }
           }
         }
-        if (!parsed) {
+        const validShape =
+          parsed !== null &&
+          typeof parsed === "object" &&
+          typeof parsed.merchant === "string" &&
+          parsed.merchant.trim().length > 0 &&
+          (parsed.amountPaise === null ||
+            (Number.isInteger(parsed.amountPaise) && parsed.amountPaise > 0)) &&
+          CATEGORIES.includes(parsed.category) &&
+          KINDS.includes(parsed.kind) &&
+          typeof parsed.reason === "string" &&
+          parsed.reason.trim().length > 0 &&
+          typeof parsed.coachLine === "string" &&
+          parsed.coachLine.trim().length > 0 &&
+          typeof parsed.confidence === "number" &&
+          parsed.confidence >= 0 &&
+          parsed.confidence <= 1;
+        if (!parsed || !validShape) {
           console.log(
-            `chat: HTTP 200 in ${latency}ms but the reply was not JSON (requestId=${id ?? "none"})`,
+            `chat: HTTP 200 in ${latency}ms but the reply did not match the expected JSON shape (requestId=${id ?? "none"})`,
           );
           failures.push("chat");
         } else {
