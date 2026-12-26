@@ -12,11 +12,10 @@ import {
   Check,
   ChevronDown,
   Info,
-  Languages,
   LoaderCircle,
-  ShieldCheck,
   Trash2,
 } from "lucide-react";
+import { AppNav } from "@/components/app-nav";
 import {
   CaptureCard,
   type MicErrorCode,
@@ -27,10 +26,11 @@ import {
   type AudioIssue,
   type AudioStatus,
 } from "@/components/coach-card";
-import { EkPalLogo } from "@/components/ek-pal-logo";
 import { PauseReceipt } from "@/components/pause-receipt";
 import { PaySheet } from "@/components/pay-sheet";
 import { SavingsJar } from "@/components/savings-jar";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import {
   base64ToBlobUrl,
   ClientApiError,
@@ -40,6 +40,7 @@ import {
 } from "@/lib/client-api";
 import {
   formatINR,
+  RULE_PLAIN_KEYS,
   translate,
   type TranslationKey,
 } from "@/lib/i18n";
@@ -74,15 +75,6 @@ const ERROR_KEYS: Record<string, TranslationKey> = {
   RATE_LIMITED: "rateLimitError",
   GENERIC: "genericError",
 };
-
-const RULE_PLAIN_KEYS: TranslationKey[] = [
-  "ruleNeedPlain",
-  "ruleUnder100Plain",
-  "rule100to999Plain",
-  "rule1000Plain",
-  "ruleLateNightPlain",
-  "ruleOverridePlain",
-];
 
 function errorCodeForCoachFailure(error: unknown): string {
   if (error instanceof ClientApiError) {
@@ -568,14 +560,6 @@ export function PauseApp() {
     }
   }
 
-  function handleLanguageToggle() {
-    if (stage !== "capture" || micState !== "idle") return;
-    const nextLanguage: Language = store.language === "en" ? "hi" : "en";
-    commitStore({ ...store, language: nextLanguage });
-    setErrorCode(null);
-    setMicError(null);
-  }
-
   function handleStartPause() {
     if (!result || stage !== "coach" || result.pauseSeconds <= 0) return;
     audioRef.current?.pause();
@@ -692,7 +676,7 @@ export function PauseApp() {
     if (stage !== "capture" || store.records.length === 0) return;
     const language = store.language;
     if (!window.confirm(translate(language, "resetConfirm"))) return;
-    resetLedgerState(language);
+    resetLedgerState(language, store.goalPaise);
     setText("");
     setErrorCode(null);
     setMicError(null);
@@ -722,28 +706,13 @@ export function PauseApp() {
   }
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-x-clip">
+    <div className="page-shell relative flex min-h-dvh flex-col overflow-x-clip">
       <div className="paper-grain" aria-hidden="true" />
 
-      <header className="relative z-10 mx-auto flex w-full max-w-[1160px] items-center justify-between gap-3 px-4 pb-3 pt-5 sm:px-6 lg:px-8 lg:pt-7">
-        <EkPalLogo />
-        <div className="flex items-center gap-2.5">
-          <span className="header-note hidden lg:inline-flex">
-            <ShieldCheck size={13} strokeWidth={2.3} aria-hidden="true" />
-            {translate(language, "headerNote")}
-          </span>
-          <button
-            type="button"
-            className="lang-toggle"
-            onClick={handleLanguageToggle}
-            disabled={!canSwitchLanguage}
-            aria-label={translate(language, "langSwitchAria")}
-          >
-            <Languages size={15} strokeWidth={2.4} aria-hidden="true" />
-            <span>{translate(language, "langSwitchLabel")}</span>
-          </button>
-        </div>
-      </header>
+      <SiteHeader
+        language={language}
+        languageDisabled={!canSwitchLanguage}
+      />
 
       <main className="relative z-[1] mx-auto w-full max-w-[1160px] flex-1 px-4 pb-8 sm:px-6 lg:px-8 lg:pb-12">
         {stage !== "capture" ? (
@@ -959,14 +928,9 @@ export function PauseApp() {
         ) : null}
       </main>
 
-      <footer className="relative z-[1] mx-auto w-full max-w-[1160px] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 border-t-2 border-dashed border-ink/25 pt-5 text-[12px] font-medium leading-relaxed text-ink-soft sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-          <div className="max-w-[620px]">
-            <p>{translate(language, "footerDisclaimer")}</p>
-            <p className="mt-1.5 font-bold text-ink-soft/90">
-              {translate(language, "footerCredit")}
-            </p>
-          </div>
+      <SiteFooter
+        language={language}
+        action={
           <button
             type="button"
             className="footer-reset"
@@ -976,8 +940,8 @@ export function PauseApp() {
             <Trash2 size={13} strokeWidth={2.3} aria-hidden="true" />
             {translate(language, "resetJar")}
           </button>
-        </div>
-      </footer>
+        }
+      />
 
       <PaySheet
         open={sheetOpen}
@@ -985,6 +949,8 @@ export function PauseApp() {
         onCancel={closeSheet}
         onConfirm={handlePayConfirm}
       />
+
+      <AppNav language={language} />
     </div>
   );
 }

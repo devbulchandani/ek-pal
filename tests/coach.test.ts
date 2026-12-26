@@ -98,6 +98,46 @@ describe("deterministic fallback reading", () => {
       kind: "want",
     });
   });
+
+  it("writes a Marathi fallback reading in Devanagari", () => {
+    const marathi = fallbackExtraction({
+      text: "Swiggy 480",
+      language: "mr",
+    });
+    expect(marathi).toMatchObject({
+      merchant: "स्विगी",
+      amountPaise: 48_000,
+      category: "food_delivery",
+      kind: "want",
+    });
+    expect(marathi.reason).toMatch(/[\u0900-\u097F]/);
+    expect(marathi.coachLine).toMatch(/[\u0900-\u097F]/);
+    expect(marathi.coachLine).not.toMatch(/[a-z]{4,}/i);
+  });
+
+  it("writes a Bengali fallback reading in Bengali script", () => {
+    const bengali = fallbackExtraction({
+      text: "Swiggy 480",
+      language: "bn",
+    });
+    expect(bengali).toMatchObject({
+      amountPaise: 48_000,
+      category: "food_delivery",
+      kind: "want",
+    });
+    expect(bengali.reason).toMatch(/[\u0980-\u09FF]/);
+    expect(bengali.coachLine).toMatch(/[\u0980-\u09FF]/);
+    expect(bengali.coachLine).not.toMatch(/[a-z]{4,}/i);
+  });
+
+  it("returns a localized generic merchant when none is found", () => {
+    expect(
+      fallbackExtraction({ text: "480", language: "mr" }).merchant,
+    ).toBe("ही खरेदी");
+    expect(
+      fallbackExtraction({ text: "480", language: "bn" }).merchant,
+    ).toBe("এই কেনাকাটা");
+  });
 });
 
 describe("parseModelExtraction", () => {
@@ -224,6 +264,35 @@ describe("composeCoachLine", () => {
     });
     expect(line.length).toBeLessThanOrEqual(500);
     expect(line).toContain("You set a 10-minute pause;");
+  });
+
+  it("writes Marathi and Bengali pause clauses with goal context", () => {
+    const marathi = composeCoachLine({
+      toneLine: "ही एक इच्छा वाटते, आणि त्यात काही चूक नाही.",
+      ruleId: "late_night_food",
+      pauseSeconds: 600,
+      language: "mr",
+      amountPaise: 48_000,
+      goalPaise: 500_000,
+    });
+    expect(marathi).toContain(
+      "रात्री उशिराच्या जेवणासाठी तुम्ही 10 मिनिटांचा पल ठरवला आहे",
+    );
+    expect(marathi).toContain("₹480 तुमच्या ₹5,000 लक्ष्याच्या सुमारे 10% आहे.");
+    expect(marathi.length).toBeLessThanOrEqual(500);
+
+    const bengali = composeCoachLine({
+      toneLine: "এটা একটা ইচ্ছা, আর তাতে কোনো দোষ নেই।",
+      ruleId: "pause_60",
+      pauseSeconds: 60,
+      language: "bn",
+      amountPaise: 48_000,
+      goalPaise: 500_000,
+    });
+    expect(bengali).toBe(
+      "এটা একটা ইচ্ছা, আর তাতে কোনো দোষ নেই। আপনি 1 মিনিটের বিরতি ঠিক করেছেন; ₹480 আপনার ₹5,000 লক্ষ্যের প্রায় 10%।",
+    );
+    expect(bengali.length).toBeLessThanOrEqual(500);
   });
 });
 

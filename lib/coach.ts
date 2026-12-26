@@ -1,4 +1,4 @@
-import { formatINR } from "@/lib/i18n";
+import { formatINR, translate } from "@/lib/i18n";
 import { type RuleId, evaluateRules } from "@/lib/rules";
 import {
   MAX_GOAL_PAISE,
@@ -7,6 +7,7 @@ import {
   type Category,
   type CoachRequest,
   type CoachResult,
+  type Language,
   type ModelExtraction,
   type SpendKind,
 } from "@/lib/types";
@@ -395,26 +396,36 @@ const MERCHANT_STOP_WORDS = new Set([
   "हूं",
 ]);
 
-const RULE_CLAUSES: Record<RuleId, Record<"en" | "hi", string>> = {
+const RULE_CLAUSES: Record<RuleId, Record<Language, string>> = {
   need: {
     en: "No pause today.",
     hi: "आज कोई रुकावट नहीं।",
+    mr: "आज थांबायची गरज नाही.",
+    bn: "আজ কোনো বিরতি নেই।",
   },
   small_want: {
     en: "It's under ₹100, so no pause today.",
     hi: "यह ₹100 से कम है, इसलिए आज कोई रुकावट नहीं।",
+    mr: "हे ₹100 पेक्षा कमी आहे, म्हणून आज थांबायची गरज नाही.",
+    bn: "এটি ₹100-এর কম, তাই আজ কোনো বিরতি নেই।",
   },
   pause_60: {
     en: "You set a 1-minute pause.",
     hi: "आपने 1 मिनट का पल तय किया है।",
+    mr: "तुम्ही 1 मिनिटाचा पल ठरवला आहे.",
+    bn: "আপনি 1 মিনিটের বিরতি ঠিক করেছেন।",
   },
   pause_600: {
     en: "You set a 10-minute pause.",
     hi: "आपने 10 मिनट का पल तय किया है।",
+    mr: "तुम्ही 10 मिनिटांचा पल ठरवला आहे.",
+    bn: "আপনি 10 মিনিটের বিরতি ঠিক করেছেন।",
   },
   late_night_food: {
     en: "You set a 10-minute pause for late-night food.",
     hi: "देर रात के खाने के लिए आपने 10 मिनट का पल तय किया है।",
+    mr: "रात्री उशिराच्या जेवणासाठी तुम्ही 10 मिनिटांचा पल ठरवला आहे.",
+    bn: "রাতের খাবারের অর্ডারের জন্য আপনি 10 মিনিটের বিরতি ঠিক করেছেন।",
   },
 };
 
@@ -572,7 +583,14 @@ export function extractAmountPaise(text: string): number | null {
   return null;
 }
 
-function deriveMerchant(text: string, language: "en" | "hi"): string {
+const GENERIC_MERCHANT: Record<Language, string> = {
+  en: "This purchase",
+  hi: "यह खरीद",
+  mr: "ही खरेदी",
+  bn: "এই কেনাকাটা",
+};
+
+function deriveMerchant(text: string, language: Language): string {
   const withoutAmounts = text
     .replace(
       /(?:₹|rs\.?|inr|rupees?|रुपये|रुपए|रु\.?)\s*\d[\d,]*(?:\.\d+)?\s*(?:k|हज़ार|हजार)?/gi,
@@ -602,13 +620,13 @@ function deriveMerchant(text: string, language: "en" | "hi"): string {
     .trim();
 
   if (phrase) return phrase;
-  return language === "hi" ? "यह खरीद" : "This purchase";
+  return GENERIC_MERCHANT[language];
 }
 
 /** Deterministic brand/category/kind reader used when the model is unavailable. */
 export function detectPurchase(
   text: string,
-  language: "en" | "hi",
+  language: Language,
 ): PurchaseReading {
   const merchantMatch = MERCHANT_RULES.find((rule) =>
     rule.pattern.test(text),
@@ -623,7 +641,10 @@ export function detectPurchase(
 
   let merchant: string;
   if (merchantMatch) {
-    merchant = language === "hi" ? merchantMatch.merchantHi : merchantMatch.merchant;
+    merchant =
+      language === "hi" || language === "mr"
+        ? merchantMatch.merchantHi
+        : merchantMatch.merchant;
   } else {
     merchant = deriveMerchant(text, language);
   }
@@ -649,7 +670,17 @@ export function detectPurchase(
   return { merchant, category: resolvedCategory, kind };
 }
 
-function fallbackReason(kind: SpendKind, language: "en" | "hi"): string {
+function fallbackReason(kind: SpendKind, language: Language): string {
+  if (language === "mr") {
+    if (kind === "need") return "ही खरी गरज वाटते, लहरी नाही.";
+    if (kind === "habit") return "ही एक ओळखीची सवय वाटते.";
+    return "हे आताच्या गरजेपेक्षा जास्त इच्छा वाटते.";
+  }
+  if (language === "bn") {
+    if (kind === "need") return "এটা আসল প্রয়োজন মনে হচ্ছে, আবেগ নয়।";
+    if (kind === "habit") return "এটা একটা চেনা অভ্যাস মনে হচ্ছে।";
+    return "এটা এখনকার প্রয়োজনের চেয়ে বেশি ইচ্ছা মনে হচ্ছে।";
+  }
   if (language === "hi") {
     if (kind === "need") return "यह ज़रूरी खर्च लगता है, न कि मन की माँग।";
     if (kind === "habit") return "यह एक जानी-पहचानी आदत लगती है।";
@@ -660,7 +691,17 @@ function fallbackReason(kind: SpendKind, language: "en" | "hi"): string {
   return "This looks like a want, not something you need right now.";
 }
 
-function fallbackTone(kind: SpendKind, language: "en" | "hi"): string {
+function fallbackTone(kind: SpendKind, language: Language): string {
+  if (language === "mr") {
+    if (kind === "need") return "हे खरोखर गरजेचे वाटते.";
+    if (kind === "habit") return "ही सवय आता ताबा घेत आहे असे वाटते.";
+    return "ही एक इच्छा वाटते, आणि त्यात काही चूक नाही.";
+  }
+  if (language === "bn") {
+    if (kind === "need") return "এটা সত্যিকারের প্রয়োজন বলেই মনে হচ্ছে।";
+    if (kind === "habit") return "মনে হচ্ছে এটা আপনার চেনা অভ্যাস।";
+    return "এটা একটা ইচ্ছা, আর তাতে কোনো দোষ নেই।";
+  }
   if (language === "hi") {
     if (kind === "need") return "यह सचमुच की ज़रूरत लगती है।";
     if (kind === "habit") return "लगता है आदत अभी पहिए पर है।";
@@ -674,7 +715,7 @@ function fallbackTone(kind: SpendKind, language: "en" | "hi"): string {
 /** Pure, deterministic extraction when no language model is available. */
 export function fallbackExtraction(input: {
   text: string;
-  language: "en" | "hi";
+  language: Language;
 }): ModelExtraction {
   const amountPaise = extractAmountPaise(input.text);
   const reading = detectPurchase(input.text, input.language);
@@ -692,11 +733,18 @@ export function goalImpactPct(amountPaise: number, goalPaise: number): number {
   return Math.round((amountPaise / goalPaise) * 100);
 }
 
-function ensureSentenceEnd(text: string, language: "en" | "hi"): string {
+const SENTENCE_END: Record<Language, string> = {
+  en: ".",
+  hi: "।",
+  mr: ".",
+  bn: "।",
+};
+
+function ensureSentenceEnd(text: string, language: Language): string {
   const trimmed = text.trim();
   if (!trimmed) return trimmed;
   if (/[.!?।…]$/.test(trimmed)) return trimmed;
-  return `${trimmed}${language === "hi" ? "।" : "."}`;
+  return `${trimmed}${SENTENCE_END[language]}`;
 }
 
 /**
@@ -708,7 +756,7 @@ export function composeCoachLine(args: {
   toneLine: string;
   ruleId: RuleId;
   pauseSeconds: number;
-  language: "en" | "hi";
+  language: Language;
   amountPaise: number;
   goalPaise: number;
 }): string {
@@ -719,14 +767,15 @@ export function composeCoachLine(args: {
 
   if (pauseSeconds > 0) {
     const pct = goalImpactPct(amountPaise, goalPaise);
-    const goalClause =
-      language === "hi"
-        ? pct < 1
-          ? `${formatINR(amountPaise)} आपके ${formatINR(goalPaise)} लक्ष्य का 1% से भी कम है।`
-          : `${formatINR(amountPaise)} आपके ${formatINR(goalPaise)} लक्ष्य का लगभग ${pct}% है।`
-        : pct < 1
-          ? `${formatINR(amountPaise)} is under 1% of your ${formatINR(goalPaise)} goal.`
-          : `${formatINR(amountPaise)} is about ${pct}% of your ${formatINR(goalPaise)} goal.`;
+    const goalClause = translate(
+      language,
+      pct < 1 ? "coachGoalImpactUnderOne" : "coachGoalImpact",
+      {
+        amount: formatINR(amountPaise),
+        percent: pct,
+        goal: formatINR(goalPaise),
+      },
+    );
     ruleClause = `${ruleClause.replace(/[.।]$/, "")}; ${goalClause}`;
   }
 

@@ -10,18 +10,30 @@ function envValue(name: string): string | undefined {
   return value ? value : undefined;
 }
 
+const LANGUAGE_CODES: Record<Language, string> = {
+  en: "en-IN",
+  hi: "hi-IN",
+  mr: "mr-IN",
+  bn: "bn-IN",
+};
+
 /**
- * English/default requests use the env-configured language code; Hindi UI
- * requests stay on hi-IN so native-script coach lines are spoken as Hindi.
+ * English is the only language whose code may be overridden by the generic
+ * env setting. Every other UI language stays on its own native-script code so
+ * Devanagari/Bengali coach lines are spoken in the matching language.
  */
 export function ttsLanguageCode(language: Language): string {
-  if (language === "hi") return "hi-IN";
-  return envValue("SARVAM_TTS_LANGUAGE") ?? DEFAULT_TTS_LANGUAGE;
+  if (language === "en") {
+    return envValue("SARVAM_TTS_LANGUAGE") ?? DEFAULT_TTS_LANGUAGE;
+  }
+  return LANGUAGE_CODES[language];
 }
 
 export function dictateLanguageCode(language: Language): string {
-  if (language === "hi") return "hi-IN";
-  return envValue("SARVAM_DICTATE_LANGUAGE") ?? DEFAULT_DICTATE_LANGUAGE;
+  if (language === "en") {
+    return envValue("SARVAM_DICTATE_LANGUAGE") ?? DEFAULT_DICTATE_LANGUAGE;
+  }
+  return LANGUAGE_CODES[language];
 }
 
 /**
@@ -33,7 +45,7 @@ export function speakerForLanguage(
   language: Language,
   tier: "latest" | "fallback",
 ): string | undefined {
-  const suffix = language === "hi" ? "HI" : "EN";
+  const suffix = language.toUpperCase();
   const specificName =
     tier === "latest"
       ? `SARVAM_TTS_SPEAKER_${suffix}`
@@ -41,8 +53,11 @@ export function speakerForLanguage(
   const specific = envValue(specificName);
   if (specific) return specific;
 
-  // SARVAM_TTS_SPEAKER is the default voice for the latest model only. The
-  // stable fallback has different valid speaker names, so it is not reused there.
-  if (tier === "latest") return envValue("SARVAM_TTS_SPEAKER");
+  // SARVAM_TTS_SPEAKER is the English default for the latest model only.
+  // Never assume an English voice is right for another language, and never
+  // reuse the latest model's voice on the stable fallback model.
+  if (tier === "latest" && language === "en") {
+    return envValue("SARVAM_TTS_SPEAKER");
+  }
   return undefined;
 }

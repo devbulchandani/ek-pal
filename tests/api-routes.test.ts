@@ -17,8 +17,12 @@ const ENV_KEYS = [
   "SARVAM_TTS_FALLBACK_MODEL",
   "SARVAM_TTS_SPEAKER_EN",
   "SARVAM_TTS_SPEAKER_HI",
+  "SARVAM_TTS_SPEAKER_MR",
+  "SARVAM_TTS_SPEAKER_BN",
   "SARVAM_TTS_FALLBACK_SPEAKER_EN",
   "SARVAM_TTS_FALLBACK_SPEAKER_HI",
+  "SARVAM_TTS_FALLBACK_SPEAKER_MR",
+  "SARVAM_TTS_FALLBACK_SPEAKER_BN",
 ] as const;
 
 const validExtraction = {
@@ -228,6 +232,71 @@ describe("POST /api/coach", () => {
     );
   });
 
+  it("asks for Marathi/Bengali in native script and composes the rule clause in that language", async () => {
+    vi.stubEnv("SARVAM_API_KEY", "test-key");
+    vi.stubEnv("SARVAM_CHAT_MODEL", "test-chat-model");
+    const fetchMock = stubFetch(async () =>
+      chatReply({
+        merchant: "সুইগি",
+        amountPaise: 48_000,
+        category: "food_delivery",
+        kind: "want",
+        reason: "এটি একটি ইচ্ছা, প্রয়োজনের চেয়ে বেশি।",
+        coachLine: "এটা একটা ইচ্ছা, আর তাতে কোনো দোষ নেই।",
+        confidence: 0.9,
+      }),
+    );
+
+    const response = await coachPOST(
+      coachRequest({
+        text: "Swiggy 480",
+        language: "bn",
+        localHour: 14,
+      }),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      language: "bn",
+      pauseSeconds: 60,
+      ruleId: "pause_60",
+      usedFallback: false,
+      amountPaise: 48_000,
+    });
+    expect(body.coachLine).toContain("আপনি 1 মিনিটের বিরতি ঠিক করেছেন;");
+    expect(body.coachLine).toContain("₹480 আপনার ₹5,000 লক্ষ্যের প্রায় 10%।");
+    expect(body.coachLine).toMatch(/[\u0980-\u09FF]/);
+
+    const sent = JSON.parse(String(firstCall(fetchMock)[1]?.body)) as {
+      messages: { role: string; content: string }[];
+    };
+    expect(sent.messages[0]?.content).toContain(
+      "Bengali, written in Bengali script",
+    );
+    expect(sent.messages[1]?.content).toContain('"uiLanguage":"Bengali"');
+    expect(sent.messages[1]?.content).not.toContain("test-key");
+  });
+
+  it("writes a Marathi fallback reading without a key", async () => {
+    const fetchMock = stubFetch();
+    const response = await coachPOST(
+      coachRequest({ text: "Swiggy 480", language: "mr", localHour: 14 }),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(body).toMatchObject({
+      language: "mr",
+      usedFallback: true,
+      pauseSeconds: 60,
+      ruleId: "pause_60",
+    });
+    expect(body.coachLine).toContain("तुम्ही 1 मिनिटाचा पल ठरवला आहे");
+    expect(body.coachLine).toMatch(/[\u0900-\u097F]/);
+  });
+
   it("uses the deterministic fallback after two unusable model replies", async () => {
     vi.stubEnv("SARVAM_API_KEY", "test-key");
     vi.stubEnv("SARVAM_CHAT_MODEL", "test-chat-model");
@@ -377,6 +446,29 @@ describe("POST /api/transcribe", () => {
     expect(sent.get("language_code")).toBe("hi-IN");
   });
 
+  it.each([
+    ["mr", "mr-IN"],
+    ["bn", "bn-IN"],
+  ] as const)(
+    "sends the right Dictate language code for %s",
+    async (language, expectedCode) => {
+      vi.stubEnv("SARVAM_API_KEY", "test-key");
+      const fetchMock = stubFetch(async () =>
+        jsonResponse({
+          request_id: "r-lang",
+          text: "test transcript",
+          degraded: null,
+        }),
+      );
+      const response = await transcribePOST(
+        transcribeRequest(audioForm(language, "audio/webm")),
+      );
+      expect(response.status).toBe(200);
+      const sent = firstCall(fetchMock)[1]?.body as FormData;
+      expect(sent.get("language_code")).toBe(expectedCode);
+    },
+  );
+
   it("rejects unsupported audio and missing fields before calling upstream", async () => {
     vi.stubEnv("SARVAM_API_KEY", "test-key");
     const fetchMock = stubFetch();
@@ -522,6 +614,57 @@ describe("POST /api/voice", () => {
       language_code: "en-IN",
       speaker: "test-default-voice",
     });
+  });
+
+  it("uses per-language speakers and native language codes for Marathi and Bengali", async () => {
+    vi.stubEnv("SARVAM_API_KEY", "test-key");
+    vi.stubEnv("SARVAM_TTS_MODEL", "test-latest-tts");
+    vi.stubEnv("SARVAM_TTS_SPEAKER", "test-default-voice");
+    vi.stubEnv("SARVAM_TTS_SPEAKER_MR", "test-marathi-voice");
+    vi.stubEnv("SARVAM_TTS_SPEAKER_BN", "test-bengali-voice");
+    const fetchMock = stubFetch(async () =>
+      jsonResponse({ request_id: "tts-lang", audios: [audioBase64] }),
+    );
+
+    const mr = await voicePOST(
+      voiceRequest({ text: "तुमचा पल तयार आहे.", language: "mr" }),
+    );
+    expect(mr.status).toBe(200);
+    expect(
+      JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)),
+    ).toMatchObject({
+      language_code: "mr-IN",
+      speaker: "test-marathi-voice",
+    });
+
+    const bn = await voicePOST(
+      voiceRequest({ text: "আপনার বিরতি তৈরি।", language: "bn" }),
+    );
+    expect(bn.status).toBe(200);
+    expect(
+      JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)),
+    ).toMatchObject({
+      language_code: "bn-IN",
+      speaker: "test-bengali-voice",
+    });
+  });
+
+  it("does not reuse the generic English speaker for Marathi when its own speaker is unset", async () => {
+    vi.stubEnv("SARVAM_API_KEY", "test-key");
+    vi.stubEnv("SARVAM_TTS_MODEL", "test-latest-tts");
+    vi.stubEnv("SARVAM_TTS_SPEAKER", "test-default-voice");
+    const fetchMock = stubFetch(async () =>
+      jsonResponse({ request_id: "tts-no-mr", audios: [audioBase64] }),
+    );
+    const response = await voicePOST(
+      voiceRequest({ text: "तुमचा पल तयार आहे.", language: "mr" }),
+    );
+    expect(response.status).toBe(200);
+    const sent = JSON.parse(
+      String(fetchMock.mock.calls[0]?.[1]?.body),
+    ) as Record<string, unknown>;
+    expect(sent.language_code).toBe("mr-IN");
+    expect(sent).not.toHaveProperty("speaker");
   });
 
   it("falls back once to the stable model on 422 and reports a warning", async () => {

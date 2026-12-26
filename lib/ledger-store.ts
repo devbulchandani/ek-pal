@@ -8,7 +8,12 @@ import {
   saveState,
   STORAGE_KEY,
 } from "@/lib/storage";
-import type { Language, LedgerState } from "@/lib/types";
+import {
+  DEFAULT_GOAL_PAISE,
+  LedgerStateSchema,
+  type Language,
+  type LedgerState,
+} from "@/lib/types";
 
 /**
  * A tiny external store around localStorage. useSyncExternalStore gives us a
@@ -56,8 +61,16 @@ export function commitLedgerState(next: LedgerState): void {
   emit();
 }
 
-export function resetLedgerState(language: Language): LedgerState {
-  const fresh: LedgerState = { ...resetState(), language };
+export function resetLedgerState(
+  language: Language,
+  keepGoalPaise: number = DEFAULT_GOAL_PAISE,
+): LedgerState {
+  const parsedGoal = LedgerStateSchema.shape.goalPaise.safeParse(keepGoalPaise);
+  const fresh: LedgerState = {
+    ...resetState(),
+    language,
+    goalPaise: parsedGoal.success ? parsedGoal.data : DEFAULT_GOAL_PAISE,
+  };
   cache = fresh;
   saveState(fresh);
   emit();

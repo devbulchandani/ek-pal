@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const LANGUAGES = ["en", "hi"] as const;
+export const LANGUAGES = ["en", "hi", "mr", "bn"] as const;
 export const LanguageSchema = z.enum(LANGUAGES);
 export type Language = z.infer<typeof LanguageSchema>;
 

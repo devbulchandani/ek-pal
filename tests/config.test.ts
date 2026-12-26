@@ -16,8 +16,12 @@ const KEYS = [
   "SARVAM_TTS_SPEAKER",
   "SARVAM_TTS_SPEAKER_EN",
   "SARVAM_TTS_SPEAKER_HI",
+  "SARVAM_TTS_SPEAKER_MR",
+  "SARVAM_TTS_SPEAKER_BN",
   "SARVAM_TTS_FALLBACK_SPEAKER_EN",
   "SARVAM_TTS_FALLBACK_SPEAKER_HI",
+  "SARVAM_TTS_FALLBACK_SPEAKER_MR",
+  "SARVAM_TTS_FALLBACK_SPEAKER_BN",
   "SARVAM_TTS_LANGUAGE",
   "SARVAM_DICTATE_LANGUAGE",
 ] as const;
@@ -60,29 +64,47 @@ describe("voice env configuration", () => {
     expect(speakerForLanguage("en", "latest")).toBeUndefined();
     vi.stubEnv("SARVAM_TTS_SPEAKER", "generic-default");
     expect(speakerForLanguage("en", "latest")).toBe("generic-default");
-    expect(speakerForLanguage("hi", "latest")).toBe("generic-default");
+    // The generic default is an English voice and must never leak onto other
+    // languages or onto the stable fallback model.
+    expect(speakerForLanguage("hi", "latest")).toBeUndefined();
+    expect(speakerForLanguage("mr", "latest")).toBeUndefined();
+    expect(speakerForLanguage("bn", "latest")).toBeUndefined();
 
     vi.stubEnv("SARVAM_TTS_SPEAKER_EN", "english-specific");
     vi.stubEnv("SARVAM_TTS_SPEAKER_HI", "hindi-specific");
+    vi.stubEnv("SARVAM_TTS_SPEAKER_MR", "marathi-specific");
+    vi.stubEnv("SARVAM_TTS_SPEAKER_BN", "bengali-specific");
     expect(speakerForLanguage("en", "latest")).toBe("english-specific");
     expect(speakerForLanguage("hi", "latest")).toBe("hindi-specific");
+    expect(speakerForLanguage("mr", "latest")).toBe("marathi-specific");
+    expect(speakerForLanguage("bn", "latest")).toBe("bengali-specific");
 
     // Fallback models use different speaker names, so the generic latest
     // speaker is never forced onto them.
     expect(speakerForLanguage("en", "fallback")).toBeUndefined();
     vi.stubEnv("SARVAM_TTS_FALLBACK_SPEAKER_EN", "fallback-specific");
     expect(speakerForLanguage("en", "fallback")).toBe("fallback-specific");
+    expect(speakerForLanguage("mr", "fallback")).toBeUndefined();
+    vi.stubEnv("SARVAM_TTS_FALLBACK_SPEAKER_MR", "fallback-mr");
+    expect(speakerForLanguage("mr", "fallback")).toBe("fallback-mr");
   });
 
-  it("uses env language defaults for English and keeps Hindi on hi-IN", () => {
+  it("uses env language defaults for English and keeps native codes for other languages", () => {
     expect(ttsLanguageCode("en")).toBe("en-IN");
     expect(ttsLanguageCode("hi")).toBe("hi-IN");
+    expect(ttsLanguageCode("mr")).toBe("mr-IN");
+    expect(ttsLanguageCode("bn")).toBe("bn-IN");
     expect(dictateLanguageCode("en")).toBe("en-IN");
+    expect(dictateLanguageCode("hi")).toBe("hi-IN");
+    expect(dictateLanguageCode("mr")).toBe("mr-IN");
+    expect(dictateLanguageCode("bn")).toBe("bn-IN");
 
     vi.stubEnv("SARVAM_TTS_LANGUAGE", "hi-IN");
     vi.stubEnv("SARVAM_DICTATE_LANGUAGE", "hi-IN");
     expect(ttsLanguageCode("en")).toBe("hi-IN");
     expect(ttsLanguageCode("hi")).toBe("hi-IN");
+    expect(ttsLanguageCode("mr")).toBe("mr-IN");
+    expect(ttsLanguageCode("bn")).toBe("bn-IN");
     expect(dictateLanguageCode("en")).toBe("hi-IN");
   });
 });

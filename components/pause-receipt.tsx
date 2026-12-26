@@ -4,6 +4,7 @@ import { ArrowLeft, Home } from "lucide-react";
 import {
   formatDuration,
   formatINR,
+  languageLocale,
   ruleLabelFor,
   translate,
 } from "@/lib/i18n";
@@ -77,7 +78,7 @@ export function PauseReceipt({
       : translate(language, "receiptNoPauseMessage");
   const resolvedAt = new Date(record.resolvedAt ?? record.createdAt);
   const timeLabel = resolvedAt.toLocaleTimeString(
-    language === "hi" ? "hi-IN" : "en-IN",
+    languageLocale(language),
     { hour: "numeric", minute: "2-digit" },
   );
   const numberLabel = String(Math.max(1, receiptNumber)).padStart(2, "0");

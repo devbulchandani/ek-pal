@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import {
   Fraunces,
   Manrope,
+  Noto_Sans_Bengali,
   Noto_Sans_Devanagari,
+  Noto_Serif_Bengali,
   Noto_Serif_Devanagari,
 } from "next/font/google";
 import type { ReactNode } from "react";
@@ -32,6 +34,20 @@ const notoSansDevanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-noto-sans-hi",
+  display: "swap",
+});
+
+const notoSerifBengali = Noto_Serif_Bengali({
+  subsets: ["bengali"],
+  weight: ["500", "600", "700"],
+  variable: "--font-noto-serif-bn",
+  display: "swap",
+});
+
+const notoSansBengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-sans-bn",
   display: "swap",
 });
 
@@ -79,7 +95,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${fraunces.variable} ${manrope.variable} ${notoSerifDevanagari.variable} ${notoSansDevanagari.variable} font-sans antialiased`}
+        className={`${fraunces.variable} ${manrope.variable} ${notoSerifDevanagari.variable} ${notoSansDevanagari.variable} ${notoSerifBengali.variable} ${notoSansBengali.variable} font-sans antialiased`}
       >
         {children}
       </body>

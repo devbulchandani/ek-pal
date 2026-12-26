@@ -1,11 +1,23 @@
 import type { RuleId } from "@/lib/rules";
-import type { Language, SpendKind } from "@/lib/types";
+import type { Category, Language, SpendKind } from "@/lib/types";
+
+export interface LanguageOption {
+  code: Language;
+  nativeName: string;
+  englishName: string;
+  locale: string;
+}
+
+export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
+  { code: "en", nativeName: "English", englishName: "English", locale: "en-IN" },
+  { code: "hi", nativeName: "हिंदी", englishName: "Hindi", locale: "hi-IN" },
+  { code: "mr", nativeName: "मराठी", englishName: "Marathi", locale: "mr-IN" },
+  { code: "bn", nativeName: "বাংলা", englishName: "Bengali", locale: "bn-IN" },
+];
 
 const en = {
   tagline: "UPI is instant. Take one pause.",
   headerNote: "Local-first · No UPI access",
-  langSwitchLabel: "हिंदी",
-  langSwitchAria: "Switch to Hindi",
   footerDisclaimer:
     "Not a bank or payment app. No UPI access. Jar is virtual. AI voice.",
   footerCredit: "Built for the Sarvam Year-End Hackathon.",
@@ -174,6 +186,69 @@ const en = {
   skippedLabel: "Skipped",
   paidLabel: "Paid after pause",
   pausedLabel: "Paused",
+
+  langChangeAria: "Change language",
+  navAria: "Main navigation",
+  navPause: "Pause",
+  navInsights: "Insights",
+  navRules: "Rules",
+
+  insightsTitle: "Your pauses add up.",
+  insightsSubline:
+    "A quiet look at what you chose not to spend on this device.",
+  insightsEmptyTitle: "No pauses recorded yet.",
+  insightsEmptyBody:
+    "Pause before a purchase, then skip it, and your jar and this page will start to fill in.",
+  insightsEmptyCta: "Start a pause",
+  insightsGoalHeading: "Goal progress",
+  insightsGoalOf: "{percent}% of {goal}",
+  insightsRemaining: "{amount} to go",
+  insightsStatsHeading: "The ledger",
+  insightsSkipRate: "Skip rate",
+  insightsTopTrigger: "Top trigger",
+  insightsTopTriggerNone: "No skips yet",
+  insightsRecapHeading: "Last 7 days",
+  insightsRecapEmpty: "No pauses in the last 7 days yet.",
+  insightsRecapSentence:
+    "Last 7 days: {paused} paused, {skipped} skipped, {amount} marked in your jar.",
+  insightsRecapTopTrigger: "Most skipped: {category}.",
+  insightsRecapPlay: "Play recap",
+  insightsRecapAria: "Play the weekly voice recap",
+  insightsRecapTapToPlay: "Recap ready — tap to play.",
+
+  categoryFoodDelivery: "Food delivery",
+  categoryQuickCommerce: "Quick commerce",
+  categoryCafe: "Café",
+  categoryGroceries: "Groceries",
+  categoryShopping: "Shopping",
+  categoryEntertainment: "Entertainment",
+  categoryTravel: "Travel",
+  categoryHealth: "Health",
+  categoryBills: "Bills",
+  categoryOther: "Other",
+
+  rulesKicker: "Rules & settings",
+  rulesTitle: "Your pause, your way.",
+  rulesSubline:
+    "The defaults stay simple. Choose your goal, language and what stays on this device.",
+  goalHeading: "Savings goal",
+  goalBody:
+    "A target to aim at. The jar is still only a record of what you chose not to spend.",
+  goalInputLabel: "Goal amount in rupees",
+  goalSave: "Save goal",
+  goalSaved: "Goal updated.",
+  goalInvalid: "Enter a whole rupee amount between ₹100 and ₹10,00,00,000.",
+  settingsLanguageHeading: "Language",
+  settingsLanguageBody:
+    "Menus, coach lines and the weekly recap use this language. Voice is available in English, Hindi, Marathi and Bengali.",
+  languageSaved: "Language updated.",
+  settingsVoiceHeading: "About the voice",
+  settingsVoiceBody:
+    "The spoken coach is AI-generated using Sarvam's latest TTS model. If voice is unavailable, the text note still works.",
+  settingsResetHeading: "Reset jar",
+  settingsResetBody:
+    "Clears the local jar and pause receipts on this device. Your language and goal stay.",
+  resetDone: "Jar cleared. Fresh start.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -181,8 +256,6 @@ export type TranslationKey = keyof typeof en;
 const hi: Record<TranslationKey, string> = {
   tagline: "UPI तुरंत है। एक पल रुकिए।",
   headerNote: "लोकल-फर्स्ट · UPI की पहुँच नहीं",
-  langSwitchLabel: "English",
-  langSwitchAria: "Switch to English",
   footerDisclaimer:
     "यह बैंक या भुगतान ऐप नहीं है। UPI की पहुँच नहीं। जार आभासी है। आवाज़ AI की है।",
   footerCredit: "Sarvam Year-End Hackathon के लिए बनाया गया।",
@@ -347,11 +420,537 @@ const hi: Record<TranslationKey, string> = {
   skippedLabel: "छोड़ा",
   paidLabel: "पल के बाद भुगतान",
   pausedLabel: "रुके",
+
+  langChangeAria: "भाषा बदलिए",
+  navAria: "मुख्य नेविगेशन",
+  navPause: "पल",
+  navInsights: "सारांश",
+  navRules: "नियम",
+
+  insightsTitle: "आपके पल, एक नज़र में।",
+  insightsSubline:
+    "इस डिवाइस पर आपने क्या न खर्च करना चुना, उसकी एक शांत झलक।",
+  insightsEmptyTitle: "अभी कोई पल दर्ज नहीं है।",
+  insightsEmptyBody:
+    "किसी खरीद से पहले रुकिए और उसे छोड़िए — फिर आपका जार और यह पन्ना भरने लगेगा।",
+  insightsEmptyCta: "एक पल शुरू कीजिए",
+  insightsGoalHeading: "लक्ष्य की प्रगति",
+  insightsGoalOf: "{goal} का {percent}%",
+  insightsRemaining: "{amount} बाकी",
+  insightsStatsHeading: "हिसाब",
+  insightsSkipRate: "छोड़ने की दर",
+  insightsTopTrigger: "सबसे बड़ा कारण",
+  insightsTopTriggerNone: "अभी कोई छोड़ा नहीं",
+  insightsRecapHeading: "पिछले 7 दिन",
+  insightsRecapEmpty: "पिछले 7 दिनों में अभी कोई पल नहीं।",
+  insightsRecapSentence:
+    "पिछले 7 दिन: {paused} बार रुके, {skipped} बार छोड़ा, जार में {amount} दर्ज।",
+  insightsRecapTopTrigger: "सबसे ज़्यादा छोड़ा: {category}।",
+  insightsRecapPlay: "सारांश सुनिए",
+  insightsRecapAria: "साप्ताहिक आवाज़ सारांश सुनिए",
+  insightsRecapTapToPlay: "सारांश तैयार है — सुनने के लिए टैप कीजिए।",
+
+  categoryFoodDelivery: "फ़ूड डिलीवरी",
+  categoryQuickCommerce: "क्विक कॉमर्स",
+  categoryCafe: "कैफ़े",
+  categoryGroceries: "किराना",
+  categoryShopping: "खरीदारी",
+  categoryEntertainment: "मनोरंजन",
+  categoryTravel: "यात्रा",
+  categoryHealth: "सेहत",
+  categoryBills: "बिल",
+  categoryOther: "अन्य",
+
+  rulesKicker: "नियम और सेटिंग्स",
+  rulesTitle: "आपका पल, आपके तरीके से।",
+  rulesSubline:
+    "डिफ़ॉल्ट सरल हैं। अपना लक्ष्य, भाषा और इस डिवाइस पर रहने वाली चीज़ें चुनिए।",
+  goalHeading: "बचत लक्ष्य",
+  goalBody:
+    "एक लक्ष्य जिसकी तरफ़ बढ़ना है। जार फिर भी सिर्फ़ इसका हिसाब है कि आपने क्या न खर्च करना चुना।",
+  goalInputLabel: "लक्ष्य रकम (रुपयों में)",
+  goalSave: "लक्ष्य सेव कीजिए",
+  goalSaved: "लक्ष्य अपडेट हो गया।",
+  goalInvalid: "₹100 से ₹10,00,00,000 के बीच पूरी रकम डालिए।",
+  settingsLanguageHeading: "भाषा",
+  settingsLanguageBody:
+    "मेन्यू, कोच लाइनें और साप्ताहिक सारांश इसी भाषा में होंगे। आवाज़ अंग्रेज़ी, हिंदी, मराठी और बांग्ला में उपलब्ध है।",
+  languageSaved: "भाषा अपडेट हो गई।",
+  settingsVoiceHeading: "आवाज़ के बारे में",
+  settingsVoiceBody:
+    "बोली जाने वाली कोच लाइन Sarvam's latest TTS model से AI द्वारा बनाई जाती है। आवाज़ उपलब्ध न हो तो लिखी बात फिर भी काम करती है।",
+  settingsResetHeading: "जार रीसेट कीजिए",
+  settingsResetBody:
+    "इस डिवाइस का स्थानीय जार और पल की रसीदें मिटा देता है। आपकी भाषा और लक्ष्य बने रहते हैं।",
+  resetDone: "जार खाली। नई शुरुआत।",
+};
+
+const mr: Record<TranslationKey, string> = {
+  tagline: "UPI त्वरित आहे. एक पल थांबा.",
+  headerNote: "लोकल-फर्स्ट · UPI प्रवेश नाही",
+  footerDisclaimer:
+    "हे बँक किंवा पेमेंट अॅप नाही. UPI प्रवेश नाही. जार आभासी आहे. आवाज AI चा आहे.",
+  footerCredit: "Sarvam Year-End Hackathon साठी बनवले.",
+  pageTitle: "Ek Pal — पैसे देण्यापूर्वी एक पल थांबा",
+  resetJar: "जार रिकामा करा",
+  resetConfirm:
+    "या डिव्हाइसवरचा स्थानिक जार आणि पलांचा इतिहास मिटवायचा? हे परत आणता येणार नाही.",
+  rulesToggle: "पल कसा काम करतो",
+  rulesIntro:
+    "खरेदी वाचल्यानंतर सोपे नियम लागू होतात. एकापेक्षा जास्त नियम लागू झाले तर सर्वात मोठा पल निवडला जातो.",
+  ruleNeedPlain: "गरज → थांबायची गरज नाही.",
+  ruleUnder100Plain: "₹100 पेक्षा कमी इच्छा किंवा सवय → थांबायची गरज नाही.",
+  rule100to999Plain: "₹100 ते ₹999 पर्यंतची इच्छा किंवा सवय → 1 मिनिटाचा पल.",
+  rule1000Plain: "₹1,000 किंवा जास्त इच्छा किंवा सवय → 10 मिनिटांचा पल.",
+  ruleLateNightPlain:
+    "रात्री 9 ते सकाळी 2 या वेळेत फूड डिलिव्हरी → कमीत कमी 10 मिनिटांचा पल.",
+  ruleOverridePlain:
+    "टाइमर सुरू होण्यापूर्वी “ही गरज होती” → पल रद्द.",
+  rulesLanguageNote:
+    "नियम तुमच्या फोनची स्थानिक वेळ पाहतात. रात्री उशिराची छोटी फूड ऑर्डरही मोठा पल मिळवते.",
+
+  heroTitleA: "पैसे देण्याआधी",
+  heroTitleB: "एक पल थांबा.",
+  heroSubline:
+    "UPI खूप वेगवान आहे. पुढच्या भावनिक खरेदीपूर्वी एक जाणीवपूर्वक पल जोडा.",
+
+  jarTitle: "एक पलाचा जार",
+  jarSavedLabel: "आतापर्यंत वाचवले",
+  jarOfGoal: "{goal} लक्ष्यापैकी",
+  jarFootnote:
+    "हे संकल्पांची नोंदवही आहे, बँक खाते नाही. खरे पैसे तुम्ही स्वतः बचतीत टाका.",
+  jarEmpty: "पहिल्यांदा इच्छा सोडल्यावर पहिले नाणे इथे येईल.",
+  jarFull: "लक्ष्य पूर्ण झाले. प्रत्येक पल अजूनही मोजला जाईल.",
+  jarAria:
+    "बचतीचा जार {percent}% भरला आहे: {goal} लक्ष्यापैकी {amount} नोंदले आहे.",
+  jarPausedCount: "{count} वेळा थांबले",
+  jarSkippedCount: "{count} वेळा सोडले",
+
+  captureTitle: "तुम्ही काय विकत घेणार आहात?",
+  captureKicker: "एक पल थांबा",
+  captureHint: "लिहा किंवा बोला. एका वेळी एक खरेदी.",
+  capturePlaceholder: "उदा. Swiggy वर 480 ची ऑर्डर",
+  captureAria: "तुमची खरेदी आणि रक्कम लिहा",
+  tryExample: "उदाहरण वापरा",
+  exampleSwiggy: "Swiggy ₹480",
+  exampleSwiggyText: "Swiggy 480",
+  exampleMedicines: "औषधे ₹650",
+  exampleMedicinesText: "औषधे 650",
+  micSpeak: "बोला",
+  micStop: "थांबा",
+  micAriaIdle: "तुम्ही काय विकत घेणार आहात ते बोला",
+  micRequesting: "मायक्रोफोन तपासत आहे…",
+  micListening: "ऐकत आहे… {seconds}से / 25से",
+  micTranscribing: "लिहून घेत आहे…",
+  micDenied: "मायक्रोफोनची परवानगी बंद आहे. काही हरकत नाही — खाली लिहा.",
+  micUnavailable: "इथे आवाजातून लिहिणे उपलब्ध नाही. तुम्ही लिहू शकता.",
+  micNotConfigured: "आवाजातून लिहिणे अजून सेट केलेले नाही. खाली लिहा.",
+  micFailed: "आवाज साफ आला नाही. पुन्हा प्रयत्न करा किंवा लिहा.",
+  micNoSpeech: "कोणतीही खरेदी ऐकू आली नाही. पुन्हा बोला किंवा लिहा.",
+  ctaPause: "पैसे देण्यापूर्वी थांबा",
+  privacyNote:
+    "हे पेमेंट अॅप नाही, फक्त एका पलाची थांबणी आहे. तुमचा फोन फक्त तुम्ही विश्लेषणासाठी पाठवलेला मजकूर किंवा ऑडिओ सोडतो.",
+  emptyTextError: "काय विकत घेणार आहात ते सांगा, जसे “Swiggy 480”.",
+  retry: "पुन्हा प्रयत्न करा",
+  amountMissingError: "रक्कम सापडली नाही. जोडा, जसे “Swiggy 480”.",
+  textTooLongError: "हे थोडे मोठे आहे. 500 अक्षरांच्या आत ठेवा.",
+  invalidInputError:
+    "काहीतरी बरोबर वाटले नाही. खरेदी आणि रक्कम तपासून पुन्हा प्रयत्न करा.",
+  networkError:
+    "सर्व्हरपर्यंत पोहोचता आले नाही. तुमचे शब्द सुरक्षित आहेत — कनेक्शन तपासून पुन्हा प्रयत्न करा.",
+  rateLimitError: "आत्ता खूप विनंत्या आल्या आहेत. थोड्या वेळाने पुन्हा प्रयत्न करा.",
+  genericError: "काहीतरी गडबड झाली. तुमचे शब्द सुरक्षित आहेत — पुन्हा प्रयत्न करा.",
+
+  analyzingTitle: "हा पल वाचत आहे…",
+  analyzingBody:
+    "हे काय आहे, कितीचे आहे आणि कशामुळे ओढात आहे हे पाहत आहे.",
+  analyzingChosen: "तुम्ही म्हणालात",
+
+  kindNeed: "गरज",
+  kindWant: "इच्छा",
+  kindHabit: "सवय",
+  ruleNeed: "गरज — थांबायची गरज नाही",
+  ruleSmallWant: "₹100 पेक्षा कमी इच्छा — थांबायची गरज नाही",
+  rulePause60: "₹100 ते ₹999 पर्यंतची इच्छा किंवा सवय — 1 मिनिटाचा पल",
+  rulePause600: "₹1,000 किंवा जास्त इच्छा किंवा सवय — 10 मिनिटांचा पल",
+  ruleLateNightFood: "रात्री उशिराची फूड डिलिव्हरी — 10 मिनिटांचा पल",
+
+  coachNoPauseTitleNeed: "गरज. थांबायची गरज नाही.",
+  coachNoPauseTitleSmall: "छोटी इच्छा. आज थांबायची गरज नाही.",
+  coachNoPauseBodyNeed: "तयार असाल तेव्हा पुढे जा. मी रस्त्यात येणार नाही.",
+  coachNoPauseBodySmall:
+    "₹100 पेक्षा कमी रकमेवर मी छोट्या आनंदाला टाइमर बनवणार नाही.",
+  coachHeadingReady: "तुमचा पल तयार आहे.",
+  coachHeadingWaiting: "या पलात थांबा.",
+  coachRuleHeading: "तुमचा ठरवलेला नियम",
+  coachReasonHeading: "याचा अर्थ",
+  coachAudioPlay: "हा पल ऐका",
+  coachAudioReplay: "पुन्हा ऐका",
+  coachAudioLoading: "आवाज तयार होत आहे…",
+  coachAudioPlaying: "बोलत आहे…",
+  coachAudioUnavailable:
+    "आवाज आत्ता येत नाही. वरील ओळ तुमच्यासाठी आहे.",
+  coachAudioNotConfigured:
+    "या डिव्हाइसवर आवाज सेट केलेला नाही. वरील ओळ तरीही चालेल.",
+  coachFallbackNote:
+    "वाचणारा मॉडेल व्यस्त होता, म्हणून हे सोपे स्थानिक वाचन आहे.",
+  coachAudioAria: "बोललेली कोच ओळ ऐका",
+  editPurchase: "खरेदी बदला",
+  coachGoalImpact:
+    "{amount} तुमच्या {goal} लक्ष्याच्या सुमारे {percent}% आहे.",
+  coachGoalImpactUnderOne:
+    "{amount} तुमच्या {goal} लक्ष्याच्या 1% पेक्षाही कमी आहे.",
+  ctaStartPause: "{duration} पल सुरू करा",
+  ctaSkipSave: "सोडा आणि {amount} वाचवा",
+  ctaNeedOverride: "ही गरज होती",
+  overrideHint: "टाइमर सुरू होण्यापूर्वी पल रद्द करा.",
+  ctaOkayPay: "ठीक आहे, पेमेंट करा",
+  overrideCoachLine:
+    "मग ही गरज आहे. थांबायची गरज नाही — तयार असाल तेव्हा पुढे जा.",
+  overrideReason: "तुम्ही ही गरज असल्याचे सांगितले, म्हणून पल रद्द केला.",
+  overrideStamp: "पल रद्द",
+
+  waitingBody: "काहीही थांबवलेले नाही. हा पल घ्या, मग निवडा.",
+  waitingComplete: "पल पूर्ण झाला. निर्णय तुमचा.",
+  waitingTimeLeftAria: "या पलात उरलेला वेळ: {time}",
+  payAnyway: "तरीही पेमेंट करा",
+  payAnywayLocked: "पेमेंट {time} मध्ये उघडेल",
+  timerLabel: "उरलेला वेळ",
+
+  sheetTitle: "तरीही घ्यायचे का?",
+  sheetBody:
+    "तुमचे UPI अॅप तुम्हीच उघडा. Ek Pal पेमेंट करणार नाही किंवा कोणतेही अॅप उघडणार नाही.",
+  sheetConfirm: "हो, मी पेमेंट करेन",
+  sheetCancel: "अजून थोडे थांबू",
+  sheetCloseAria: "पेमेंट शीट बंद करा",
+
+  receiptKicker: "पलाची पावती",
+  receiptSkippedStamp: "सोडले आणि वाचवले",
+  receiptPaidStamp: "पलानंतर पेमेंट",
+  receiptNoPauseStamp: "थांबण्याची गरज नाही",
+  receiptSkippedMessage:
+    "{amount} तुमच्या “पुढच्या तुम्ही” जारमध्ये नोंदले आहे. नंतर हवे तर पेमेंट करू शकता — आधी तुम्ही एक पल थांबणे निवडले.",
+  receiptPaidMessage:
+    "नोंदले. तुम्ही थांबलात आणि तरीही तेच निवडले — ही एक जाणीवपूर्वक निवड आहे.",
+  receiptNoPauseMessage: "नोंदले. आज थांबण्याची गरज नव्हती.",
+  receiptNumber: "क्रमांक {number}",
+  receiptRuleLabel: "नियम",
+  receiptPauseLabel: "पल",
+  receiptTimeLabel: "स्थानिक वेळ",
+  receiptNoPauseValue: "काही नाही",
+  receiptJarNote:
+    "आभासी जारमध्ये नोंदले. जमल्यास खरे पैसे तुम्ही स्वतः बचतीत टाका.",
+  receiptHome: "होमवर परत या",
+  receiptSavedChip: "जारमध्ये +{amount}",
+
+  durationNone: "थांबण्याची गरज नाही",
+  durationMinutes: "{minutes} मिनिटे",
+  durationSeconds: "{seconds} सेकंद",
+  durationMinutesAdjective: "{minutes} मिनिटांचा",
+  durationSecondsAdjective: "{seconds} सेकंदांचा",
+
+  savedLabel: "वाचवले",
+  skippedLabel: "सोडले",
+  paidLabel: "पलानंतर पेमेंट",
+  pausedLabel: "थांबले",
+
+  langChangeAria: "भाषा बदला",
+  navAria: "मुख्य नेव्हिगेशन",
+  navPause: "पल",
+  navInsights: "सारांश",
+  navRules: "नियम",
+
+  insightsTitle: "तुमचे पल, एका दृष्टिक्षेपात.",
+  insightsSubline:
+    "या डिव्हाइसवर तुम्ही काय खर्च न करणे निवडले, त्याची शांत झलक.",
+  insightsEmptyTitle: "अजून कोणताही पल नोंदलेला नाही.",
+  insightsEmptyBody:
+    "खरेदीपूर्वी थांबा आणि ती सोडा — मग तुमचा जार आणि हे पान भरण्यास सुरुवात होईल.",
+  insightsEmptyCta: "एक पल सुरू करा",
+  insightsGoalHeading: "लक्ष्याची प्रगती",
+  insightsGoalOf: "{goal} पैकी {percent}%",
+  insightsRemaining: "{amount} बाकी",
+  insightsStatsHeading: "हिशोब",
+  insightsSkipRate: "सोडण्याचा दर",
+  insightsTopTrigger: "सर्वात मोठे कारण",
+  insightsTopTriggerNone: "अजून काही सोडलेले नाही",
+  insightsRecapHeading: "गेले 7 दिवस",
+  insightsRecapEmpty: "गेल्या 7 दिवसांत अजून कोणताही पल नाही.",
+  insightsRecapSentence:
+    "गेले 7 दिवस: {paused} वेळा थांबले, {skipped} वेळा सोडले, जारमध्ये {amount} नोंदले.",
+  insightsRecapTopTrigger: "सर्वात जास्त सोडले: {category}.",
+  insightsRecapPlay: "सारांश ऐका",
+  insightsRecapAria: "साप्ताहिक आवाज सारांश ऐका",
+  insightsRecapTapToPlay: "सारांश तयार आहे — ऐकण्यासाठी टॅप करा.",
+
+  categoryFoodDelivery: "फूड डिलिव्हरी",
+  categoryQuickCommerce: "क्विक कॉमर्स",
+  categoryCafe: "कॅफे",
+  categoryGroceries: "किराणा",
+  categoryShopping: "खरेदी",
+  categoryEntertainment: "मनोरंजन",
+  categoryTravel: "प्रवास",
+  categoryHealth: "आरोग्य",
+  categoryBills: "बिले",
+  categoryOther: "इतर",
+
+  rulesKicker: "नियम आणि सेटिंग्ज",
+  rulesTitle: "तुमचा पल, तुमच्या पद्धतीने.",
+  rulesSubline:
+    "डिफॉल्ट सोपे आहेत. तुमचे ध्येय, भाषा आणि या डिव्हाइसवर राहणाऱ्या गोष्टी निवडा.",
+  goalHeading: "बचत लक्ष्य",
+  goalBody:
+    "हे एक ध्येय आहे. जार तरीही तुम्ही काय खर्च न करणे निवडले याचीच नोंद आहे.",
+  goalInputLabel: "लक्ष्य रक्कम (रुपयांत)",
+  goalSave: "लक्ष्य जतन करा",
+  goalSaved: "लक्ष्य अपडेट झाले.",
+  goalInvalid: "₹100 ते ₹10,00,00,000 यांच्यात पूर्ण रक्कम टाका.",
+  settingsLanguageHeading: "भाषा",
+  settingsLanguageBody:
+    "मेनू, कोच ओळी आणि साप्ताहिक सारांश याच भाषेत असतील. आवाज इंग्रजी, हिंदी, मराठी आणि बंगालीमध्ये उपलब्ध आहे.",
+  languageSaved: "भाषा अपडेट झाली.",
+  settingsVoiceHeading: "आवाजाबद्दल",
+  settingsVoiceBody:
+    "बोलली जाणारी कोच ओळ Sarvam's latest TTS model वरून AI ने तयार केलेली आहे. आवाज उपलब्ध नसेल तर लिखित ओळ तरीही चालते.",
+  settingsResetHeading: "जार रीसेट करा",
+  settingsResetBody:
+    "या डिव्हाइसवरचा स्थानिक जार आणि पलांच्या पावत्या मिटवतो. तुमची भाषा आणि लक्ष्य कायम राहतात.",
+  resetDone: "जार रिकामा. नवी सुरुवात.",
+};
+
+const bn: Record<TranslationKey, string> = {
+  tagline: "UPI তাৎক্ষণিক। এক পল থামুন।",
+  headerNote: "লোকাল-ফার্স্ট · UPI অ্যাক্সেস নেই",
+  footerDisclaimer:
+    "এটি ব্যাঙ্ক বা পেমেন্ট অ্যাপ নয়। UPI অ্যাক্সেস নেই। জারটি ভার্চুয়াল। ভয়েস AI-এর।",
+  footerCredit: "Sarvam Year-End Hackathon-এর জন্য তৈরি।",
+  pageTitle: "Ek Pal — পেমেন্টের আগে এক পল থামুন",
+  resetJar: "জার খালি করুন",
+  resetConfirm:
+    "এই ডিভাইসের লোকাল জার ও বিরতির ইতিহাস মুছে ফেলবেন? এটি ফেরানো যাবে না।",
+  rulesToggle: "বিরতি কীভাবে কাজ করে",
+  rulesIntro:
+    "কেনাকাটা পড়ার পরে সহজ নিয়মগুলো প্রয়োগ হয়। একাধিক নিয়ম লাগলে সবচেয়ে লম্বা বিরতিটাই চলে।",
+  ruleNeedPlain: "প্রয়োজন → কোনো বিরতি নেই।",
+  ruleUnder100Plain: "₹100-এর কমের ইচ্ছা বা অভ্যাস → কোনো বিরতি নেই।",
+  rule100to999Plain: "₹100 থেকে ₹999-এর ইচ্ছা বা অভ্যাস → 1 মিনিটের বিরতি।",
+  rule1000Plain: "₹1,000 বা তার বেশি ইচ্ছা বা অভ্যাস → 10 মিনিটের বিরতি।",
+  ruleLateNightPlain:
+    "রাত 9টা থেকে ভোর 2টার মধ্যে ফুড ডেলিভারি → কমপক্ষে 10 মিনিটের বিরতি।",
+  ruleOverridePlain:
+    "টাইমার শুরুর আগে “এটা প্রয়োজন ছিল” → বিরতি বাতিল।",
+  rulesLanguageNote:
+    "নিয়ম আপনার ফোনের স্থানীয় সময় দেখে। রাতে ছোট ফুড অর্ডারেও লম্বা বিরতি থাকে।",
+
+  heroTitleA: "পেমেন্টের আগে",
+  heroTitleB: "এক পল থামুন।",
+  heroSubline:
+    "UPI খুব দ্রুত। পরের আবেগি কেনাকাটার আগে এক পল ইচ্ছে করে থামুন।",
+
+  jarTitle: "এক পল জার",
+  jarSavedLabel: "এখনও পর্যন্ত বাঁচানো",
+  jarOfGoal: "{goal} লক্ষ্যের",
+  jarFootnote:
+    "এটি সংকল্পের হিসাব, ব্যাঙ্ক অ্যাকাউন্ট নয়। আসল টাকা আপনি নিজেই সঞ্চয়ে রাখুন।",
+  jarEmpty: "প্রথম বার ইচ্ছা থামালে প্রথম কয়েন এখানে আসবে।",
+  jarFull: "লক্ষ্য পেরোনো হয়েছে। প্রতিটি বিরতিই গণনা হবে।",
+  jarAria:
+    "সঞ্চয়ের জার {percent}% ভরা: {goal} লক্ষ্যের মধ্যে {amount} তোলা আছে।",
+  jarPausedCount: "{count} বার থেমেছেন",
+  jarSkippedCount: "{count} বার ছেড়েছেন",
+
+  captureTitle: "আপনি কী কিনতে চলেছেন?",
+  captureKicker: "এক পল থামুন",
+  captureHint: "লিখুন বা বলুন। একবারে একটি কেনাকাটা।",
+  capturePlaceholder: "যেমন: Swiggy পে 480 টাকার অর্ডার",
+  captureAria: "আপনার কেনাকাটা ও টাকার পরিমাণ লিখুন",
+  tryExample: "উদাহরণ দেখুন",
+  exampleSwiggy: "Swiggy ₹480",
+  exampleSwiggyText: "Swiggy 480",
+  exampleMedicines: "ওষুধ ₹650",
+  exampleMedicinesText: "ওষুধ 650",
+  micSpeak: "বলুন",
+  micStop: "থামুন",
+  micAriaIdle: "আপনি কী কিনছেন বলুন",
+  micRequesting: "মাইক পরীক্ষা করছি…",
+  micListening: "শুনছি… {seconds}সে / 25সে",
+  micTranscribing: "লিখে নিচ্ছি…",
+  micDenied: "মাইকের অনুমতি বন্ধ আছে। সমস্যা নেই — নিচে লিখুন।",
+  micUnavailable: "এখানে গলায় লেখা নেই। আপনি লিখতে পারেন।",
+  micNotConfigured: "গলায় লেখা এখনও সেট করা নেই। নিচে লিখুন।",
+  micFailed: "আওয়াজ পরিষ্কার আসেনি। আবার চেষ্টা করুন বা লিখুন।",
+  micNoSpeech: "কোনো কেনাকাটা শোনা যায়নি। আবার বলুন বা লিখুন।",
+  ctaPause: "পেমেন্টের আগে থামুন",
+  privacyNote:
+    "এটি পেমেন্ট অ্যাপ নয়, শুধু এক পলের বিরতি। আপনার ফোন শুধু বিশ্লেষণের জন্য পাঠানো লেখা বা অডিও ছাড়ে।",
+  emptyTextError: "কী কিনছেন বলুন, যেমন “Swiggy 480”।",
+  retry: "আবার চেষ্টা করুন",
+  amountMissingError: "টাকার পরিমাণ পাওয়া যায়নি। যোগ করুন, যেমন “Swiggy 480”।",
+  textTooLongError: "একটু বড় হয়ে গেছে। 500 অক্ষরের মধ্যে রাখুন।",
+  invalidInputError:
+    "কিছু ঠিক লাগেনি। কেনাকাটা ও টাকার পরিমাণ দেখে আবার চেষ্টা করুন।",
+  networkError:
+    "সার্ভারে পৌঁছানো যায়নি। আপনার লেখা নিরাপদ — সংযোগ দেখে আবার চেষ্টা করুন।",
+  rateLimitError: "এখন অনেক অনুরোধ আসছে। একটু পরে আবার চেষ্টা করুন।",
+  genericError: "কিছু একটা গোলমাল হয়েছে। আপনার লেখা নিরাপদ — আবার চেষ্টা করুন।",
+
+  analyzingTitle: "বিরতিটা পড়ে নিচ্ছি…",
+  analyzingBody: "দেখছি এটা কী, কত টাকার, আর কী টানছে।",
+  analyzingChosen: "আপনি বলেছেন",
+
+  kindNeed: "প্রয়োজন",
+  kindWant: "ইচ্ছা",
+  kindHabit: "অভ্যাস",
+  ruleNeed: "প্রয়োজন — কোনো বিরতি নেই",
+  ruleSmallWant: "₹100-এর কম ছোট ইচ্ছা — কোনো বিরতি নেই",
+  rulePause60: "₹100 থেকে ₹999-এর ইচ্ছা বা অভ্যাস — 1 মিনিটের বিরতি",
+  rulePause600: "₹1,000 বা তার বেশি ইচ্ছা বা অভ্যাস — 10 মিনিটের বিরতি",
+  ruleLateNightFood: "রাতের ফুড ডেলিভারি — 10 মিনিটের বিরতি",
+
+  coachNoPauseTitleNeed: "প্রয়োজন। কোনো বিরতি নেই।",
+  coachNoPauseTitleSmall: "ছোট ইচ্ছা। আজ কোনো বিরতি নেই।",
+  coachNoPauseBodyNeed: "তৈরি হলে এগিয়ে যান। আমি পথে আসব না।",
+  coachNoPauseBodySmall: "₹100-এর কমে ছোট আনন্দকে আমি টাইমারে বাঁধব না।",
+  coachHeadingReady: "আপনার বিরতি তৈরি।",
+  coachHeadingWaiting: "বিরতির সঙ্গে থাকুন।",
+  coachRuleHeading: "আপনার ঠিক করা নিয়ম",
+  coachReasonHeading: "কী মনে হচ্ছে",
+  coachAudioPlay: "বিরতিটা শুনুন",
+  coachAudioReplay: "আবার শুনুন",
+  coachAudioLoading: "আওয়াজ তৈরি হচ্ছে…",
+  coachAudioPlaying: "বলছি…",
+  coachAudioUnavailable: "আওয়াজ এখন আসছে না। উপরের লেখাটি আপনার জন্য।",
+  coachAudioNotConfigured:
+    "এই ডিভাইসে আওয়াজ সেট করা নেই। উপরের লেখা তবুও কাজ করবে।",
+  coachFallbackNote: "পড়ার মডেল ব্যস্ত ছিল, তাই এটি সহজ স্থানীয় পাঠ।",
+  coachAudioAria: "বলা কোচের লাইনটি শুনুন",
+  editPurchase: "কেনাকাটা বদলান",
+  coachGoalImpact: "{amount} আপনার {goal} লক্ষ্যের প্রায় {percent}%।",
+  coachGoalImpactUnderOne: "{amount} আপনার {goal} লক্ষ্যের 1%-এরও কম।",
+  ctaStartPause: "{duration} বিরতি শুরু করুন",
+  ctaSkipSave: "ছেড়ে দিন ও {amount} বাঁচান",
+  ctaNeedOverride: "এটা প্রয়োজন ছিল",
+  overrideHint: "টাইমার শুরুর আগে বিরতি বাতিল করুন।",
+  ctaOkayPay: "ঠিক আছে, পেমেন্ট করুন",
+  overrideCoachLine:
+    "তাহলে এটা প্রয়োজন। কোনো বিরতি নেই — তৈরি হলে এগিয়ে যান।",
+  overrideReason: "আপনি বলেছেন এটি প্রয়োজন, তাই বিরতি বাতিল হলো।",
+  overrideStamp: "বিরতি বাতিল",
+
+  waitingBody: "কিছুই আটকানো নেই। এই পলটা নিন, তারপর বেছে নিন।",
+  waitingComplete: "বিরতি শেষ। সিদ্ধান্ত আপনার।",
+  waitingTimeLeftAria: "এই বিরতিতে বাকি সময়: {time}",
+  payAnyway: "তবুও পেমেন্ট করুন",
+  payAnywayLocked: "পেমেন্ট {time}-এ খুলবে",
+  timerLabel: "বাকি সময়",
+
+  sheetTitle: "তবুও নেবেন?",
+  sheetBody:
+    "আপনার UPI অ্যাপ আপনি নিজেই খুলুন। Ek Pal পেমেন্ট করবে না বা কোনো অ্যাপ খুলবে না।",
+  sheetConfirm: "হ্যাঁ, আমি পেমেন্ট করব",
+  sheetCancel: "আরেকটু থামি",
+  sheetCloseAria: "পেমেন্ট শিট বন্ধ করুন",
+
+  receiptKicker: "বিরতির রসিদ",
+  receiptSkippedStamp: "ছেড়ে দিয়ে বাঁচানো",
+  receiptPaidStamp: "বিরতির পরে পেমেন্ট",
+  receiptNoPauseStamp: "বিরতি ছাড়া",
+  receiptSkippedMessage:
+    "{amount} আপনার “ভবিষ্যতের আমি” জারে লেখা আছে। পরে চাইলে পেমেন্ট করতে পারেন — আগে আপনি এক পল থামতে বেছেছেন।",
+  receiptPaidMessage:
+    "লেখা হলো। আপনি থেমেছিলেন এবং তবুও সেটাই বেছেছেন — এটা সচেতন সিদ্ধান্ত।",
+  receiptNoPauseMessage: "লেখা হলো। আজ কোনো বিরতির দরকার ছিল না।",
+  receiptNumber: "নম্বর {number}",
+  receiptRuleLabel: "নিয়ম",
+  receiptPauseLabel: "বিরতি",
+  receiptTimeLabel: "স্থানীয় সময়",
+  receiptNoPauseValue: "কিছুই না",
+  receiptJarNote:
+    "ভার্চুয়াল জারে লেখা হলো। সুযোগ হলে আসল টাকা আপনি নিজেই সঞ্চয়ে রাখুন।",
+  receiptHome: "হোমে ফিরুন",
+  receiptSavedChip: "জারে +{amount}",
+
+  durationNone: "বিরতি নেই",
+  durationMinutes: "{minutes} মিনিট",
+  durationSeconds: "{seconds} সেকেন্ড",
+  durationMinutesAdjective: "{minutes} মিনিটের",
+  durationSecondsAdjective: "{seconds} সেকেন্ডের",
+
+  savedLabel: "বাঁচানো",
+  skippedLabel: "ছেড়ে দেওয়া",
+  paidLabel: "বিরতির পরে পেমেন্ট",
+  pausedLabel: "থেমেছেন",
+
+  langChangeAria: "ভাষা বদলান",
+  navAria: "প্রধান নেভিগেশন",
+  navPause: "বিরতি",
+  navInsights: "হিসাব",
+  navRules: "নিয়ম",
+
+  insightsTitle: "আপনার বিরতিগুলো, এক নজরে।",
+  insightsSubline:
+    "এই ডিভাইসে আপনি কী না খরচ করার বেছে নিয়েছেন, তার শান্ত এক ঝলক।",
+  insightsEmptyTitle: "এখনও কোনো বিরতি লেখা হয়নি।",
+  insightsEmptyBody:
+    "কেনাকাটার আগে থামুন, তারপর সেটা ছেড়ে দিন — আপনার জার আর এই পাতা ভরতে শুরু করবে।",
+  insightsEmptyCta: "এক পল শুরু করুন",
+  insightsGoalHeading: "লক্ষ্যের অগ্রগতি",
+  insightsGoalOf: "{goal}-এর {percent}%",
+  insightsRemaining: "{amount} বাকি",
+  insightsStatsHeading: "হিসাব",
+  insightsSkipRate: "ছেড়ে দেওয়ার হার",
+  insightsTopTrigger: "প্রধান কারণ",
+  insightsTopTriggerNone: "এখনও কিছু ছাড়া হয়নি",
+  insightsRecapHeading: "গত 7 দিন",
+  insightsRecapEmpty: "গত 7 দিনে এখনও কোনো বিরতি নেই।",
+  insightsRecapSentence:
+    "গত 7 দিন: {paused} বার থেমেছেন, {skipped} বার ছেড়েছেন, জারে {amount} লেখা আছে।",
+  insightsRecapTopTrigger: "সবচেয়ে বেশি ছাড়া: {category}।",
+  insightsRecapPlay: "সারসংক্ষেপ শুনুন",
+  insightsRecapAria: "সাপ্তাহিক ভয়েস সারসংক্ষেপ শুনুন",
+  insightsRecapTapToPlay: "সারসংক্ষেপ তৈরি — শুনতে ট্যাপ করুন।",
+
+  categoryFoodDelivery: "ফুড ডেলিভারি",
+  categoryQuickCommerce: "কুইক কমার্স",
+  categoryCafe: "ক্যাফে",
+  categoryGroceries: "মুদি বাজার",
+  categoryShopping: "কেনাকাটা",
+  categoryEntertainment: "বিনোদন",
+  categoryTravel: "ভ্রমণ",
+  categoryHealth: "স্বাস্থ্য",
+  categoryBills: "বিল",
+  categoryOther: "অন্যান্য",
+
+  rulesKicker: "নিয়ম ও সেটিংস",
+  rulesTitle: "আপনার বিরতি, আপনার মতো করে।",
+  rulesSubline:
+    "ডিফল্ট নিয়ম সহজই থাকে। আপনার লক্ষ্য, ভাষা আর এই ডিভাইসে কী থাকবে তা বেছে নিন।",
+  goalHeading: "সঞ্চয়ের লক্ষ্য",
+  goalBody:
+    "একটা লক্ষ্য যেদিকে এগোবেন। জার তবুও শুধুই হিসাব — আপনি কী না খরচ করার বেছে নিয়েছেন।",
+  goalInputLabel: "লক্ষ্যের পরিমাণ (টাকায়)",
+  goalSave: "লক্ষ্য সংরক্ষণ করুন",
+  goalSaved: "লক্ষ্য আপডেট হয়েছে।",
+  goalInvalid:
+    "₹100 থেকে ₹10,00,00,000-এর মধ্যে পূর্ণ সংখ্যায় টাকার পরিমাণ লিখুন।",
+  settingsLanguageHeading: "ভাষা",
+  settingsLanguageBody:
+    "মেনু, কোচের লাইন আর সাপ্তাহিক সারসংক্ষেপ এই ভাষাতেই হবে। ভয়েস ইংরেজি, হিন্দি, মারাঠি ও বাংলায় পাওয়া যায়।",
+  languageSaved: "ভাষা আপডেট হয়েছে।",
+  settingsVoiceHeading: "ভয়েস সম্পর্কে",
+  settingsVoiceBody:
+    "বলার মতো কোচের লাইনটি Sarvam's latest TTS model দিয়ে AI-তে তৈরি। ভয়েস না এলে লেখা লাইনটি তবুও কাজ করে।",
+  settingsResetHeading: "জার রিসেট করুন",
+  settingsResetBody:
+    "এই ডিভাইসের লোকাল জার ও বিরতির রসিদ মুছে দেয়। আপনার ভাষা ও লক্ষ্য থেকে যায়।",
+  resetDone: "জার খালি। নতুন শুরু।",
 };
 
 const dictionaries: Record<Language, Record<TranslationKey, string>> = {
   en,
   hi,
+  mr,
+  bn,
 };
 
 type TemplateVars = Record<string, string | number>;
@@ -426,3 +1025,44 @@ export function kindLabel(language: Language, kind: SpendKind): string {
   };
   return translate(language, keys[kind]);
 }
+
+export function languageLocale(language: Language): string {
+  return (
+    LANGUAGE_OPTIONS.find((option) => option.code === language)?.locale ??
+    "en-IN"
+  );
+}
+
+export function languageNativeName(language: Language): string {
+  return (
+    LANGUAGE_OPTIONS.find((option) => option.code === language)?.nativeName ??
+    "English"
+  );
+}
+
+const CATEGORY_KEYS: Record<Category, TranslationKey> = {
+  food_delivery: "categoryFoodDelivery",
+  quick_commerce: "categoryQuickCommerce",
+  cafe: "categoryCafe",
+  groceries: "categoryGroceries",
+  shopping: "categoryShopping",
+  entertainment: "categoryEntertainment",
+  travel: "categoryTravel",
+  health: "categoryHealth",
+  bills: "categoryBills",
+  other: "categoryOther",
+};
+
+export function categoryLabel(language: Language, category: string): string {
+  const key = CATEGORY_KEYS[category as Category];
+  return translate(language, key ?? "categoryOther");
+}
+
+export const RULE_PLAIN_KEYS: readonly TranslationKey[] = [
+  "ruleNeedPlain",
+  "ruleUnder100Plain",
+  "rule100to999Plain",
+  "rule1000Plain",
+  "ruleLateNightPlain",
+  "ruleOverridePlain",
+];
