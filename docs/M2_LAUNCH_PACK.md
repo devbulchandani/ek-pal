@@ -1,6 +1,6 @@
 # M2 launch pack — live voice loop, remaining human steps, post #2
 
-Status as of **26 December 2026, ~17:25 IST**. The app is live and tested from this Mac; a physical-phone pass, leaderboard update, social post, feedback form, demo video, and final submission are still human actions. The agent did not post, submit any form, or use any account other than the authorized Vercel deployment session.
+Status as of **26 December 2026, ~22:25 IST**. The app is live and tested from this Mac. At the user's explicit request, the agent submitted a second leaderboard update on 26 December at ~22:22 IST (pending review; section 3). A physical-phone pass, social post, feedback form, demo video, and final submission are still human actions. The agent has not posted, submitted the feedback form or final entry, or used any account other than the authorized Vercel deployment session and the requested leaderboard update.
 
 ## 1. What is live
 
@@ -28,27 +28,27 @@ Still **not** verified: a real physical phone with its real microphone, audible 
 ## 2. Human actions, in order
 
 1. **Run the phone test script** (section 5) on an Android phone in Chrome, and on an iPhone in Safari if available. Note anything broken before posting.
-2. **Send the leaderboard update** using the fields in section 3 with your registered Luma email. The agent has not submitted it.
+2. **Leaderboard update — submitted ~22:22 IST, pending review.** Wait for the ~3-hour review (no reviews 12 AM–8 AM IST), then check whether the public row shows the live link and moves from **Started** to **Building**. Do not resubmit unless something changes.
 3. **Post #2** using one of the drafts in section 4. Then submit the post link through the separate **Add a social post** form with your registered email.
 4. **Optionally connect Git** in Vercel (`vercel git connect` or the dashboard) so future pushes deploy automatically; until then, run `vercel --prod` after pushing. The project is already live, so this is convenience, not a blocker.
 5. **M3 and beyond:** product feedback form (Tally), demo video, final track choice, final submission. Those are not part of M2 and were not submitted.
 
-## 3. Leaderboard update fields
+## 3. Leaderboard update — submitted 26 December 2026, ~22:22 IST (pending review)
 
-The live **Update your project** form was re-checked at ~17:22 IST on 26 December. It still has no progress-stage or free-text field; it asks for the fields below. The agent did not submit.
+At the user's explicit request, the agent submitted the live **Update your project** form. The endpoint returned HTTP 200 with `{"ok":true}`, and the page confirmed: *"We've got your update. Review takes about 3 hours, with no reviews from 12 AM to 8 AM IST. Once it's approved, your points will show on the leaderboard."* The form still has no progress-stage or free-text field. Submitted values for reference (do not resubmit unless something changes):
 
-| Field | What to enter |
+| Field | Submitted value |
 |---|---|
-| Registered email | The email you registered with on Luma (keep it out of the repo, docs, and screenshots) |
+| Registered email | The user's registered Luma email (provided by the user for the form; keep it out of the repo, docs, and screenshots) |
 | Your name | Dev Bulchandani |
-| Team name (optional) | Leave blank if you are registered solo |
+| Team name (optional) | Blank (solo) |
 | Discord username | devbulchandani |
 | GitHub repo (public) | https://github.com/devbulchandani/ek-pal |
 | Live link (optional) | https://ek-pal.vercel.app |
-| Demo video (optional) | Leave blank for now; not recorded yet |
+| Demo video (optional) | Blank (not recorded yet) |
 | Which Sarvam products did you use? | Select **Sarvam 105B**, **Bulbul** (TTS) and **Dictate** |
 
-The public row at the handoff was **#806 Dev Bulchandani, `@devbulchandani`, Started, 83 points, 1-day streak, 0 posts**. A later page load in the agent's headless browser showed the table but did not surface row #806 in the first view, so the handoff row is the last confirmed one. After the update is approved (about 3 hours; no reviews 12 AM–8 AM IST), check whether the live link appears and whether the stage moves from **Started** to **Building**. Do not claim the stage change before it is visible on the public row.
+The last confirmed public row before this submission was **#806 Dev Bulchandani, `@devbulchandani`, Started, 83 points, 1-day streak, 0 posts** (26 December, 14:39 IST). Approval was pending at ~22:25 IST. After approval, check whether the live link appears and whether the stage moves from **Started** to **Building**. Do not claim the stage change before it is visible on the public row.
 
 If a future form adds a narrative or stage field, this is the accurate copy:
 

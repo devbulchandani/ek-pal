@@ -1,8 +1,8 @@
 # Day 1 launch checklist and copy
 
-This is for the human. At the user's explicit request, the agent created and pushed the public GitHub repo on 25 December 2026, ran the live smoke and app voice tests, and submitted the first project leaderboard update. On 26 December, with the user's Vercel login and explicit deployment authorization, the agent deployed the app to https://ek-pal.vercel.app and verified the live production loop in a mobile-sized headless browser with a synthetic microphone. The agent has **not** made a social post, added a social-post link, submitted a second leaderboard update, submitted the feedback form, or submitted the final entry.
+This is for the human. At the user's explicit request, the agent created and pushed the public GitHub repo on 25 December 2026, ran the live smoke and app voice tests, and submitted the first project leaderboard update. On 26 December, with the user's Vercel login and explicit deployment authorization, the agent deployed the app to https://ek-pal.vercel.app and verified the live production loop in a mobile-sized headless browser with a synthetic microphone. At the user's explicit request on 26 December at ~22:22 IST, the agent also submitted a **second leaderboard update** with the live link (pending review at ~22:25 IST). The agent has **not** made a social post, added a social-post link, submitted the feedback form, or submitted the final entry.
 
-## Current status — updated 26 December 2026, ~17:25 IST
+## Current status — updated 26 December 2026, ~22:25 IST
 
 - [x] Server secrets are configured in the ignored `.env.local`: API key, preview TTS model, default voice, and a verified Hindi voice.
 - [x] `pnpm smoke` passed once with no retries: Sarvam 105B chat (456 ms), Sarvam's latest TTS model (1,534 ms), Dictate (771 ms). No warnings or fallbacks surfaced.
@@ -11,9 +11,10 @@ This is for the human. At the user's explicit request, the agent created and pus
 - [x] Project leaderboard update submitted through the official **Send update** form on 25 December 2026 and approved by 26 December. The leaderboard row now shows **#806 Dev Bulchandani (@devbulchandani), Started, 83 points, 1-day streak, 0 posts**, with **Sarvam 105B, Bulbul, and Dictate**. A corrected resubmission fixed the Discord handle from `de` to `devbulchandani`.
 - [x] **Deployed (26 December):** https://ek-pal.vercel.app on Vercel (project `ek-pal`, Next.js preset, Node.js 26.x, functions in `iad1`). Production env has every non-empty local Sarvam value as a sensitive value, `NEXT_PUBLIC_APP_NAME=Ek Pal`, and `NEXT_PUBLIC_APP_URL=https://ek-pal.vercel.app`. Deployment manifest timeouts: `/api/voice` 120 s, `/api/coach` 60 s, `/api/transcribe` 60 s.
 - [x] **Production verified (headless Chrome on this Mac, synthetic mic, not a phone):** English and Hindi live loops; WebM/Opus MediaRecorder clip and iOS-style fragmented AAC `.m4a` (`audio/mp4`) through `/api/transcribe`; `/api/coach` 200 with `usedFallback: false` in both languages; `/api/voice` 200 with latest tier and `warnings: []`; real 60 s countdown lock/unlock, Skip receipts, jar ₹480 → ₹960 persisted across reloads; missing amount → 422 `AMOUNT_MISSING`; production static assets and local bundle/tree/history scanned, zero non-public value hits. One Hindi voice fetch stalled in the headless browser and showed the intended text-only fallback; a direct retry and resubmission succeeded. Full numbers are in the README **Verification status** section and `docs/M2_LAUNCH_PACK.md`.
-- [x] **Post #2 copy, live-link leaderboard fields, and the real-phone test script are ready** in `docs/M2_LAUNCH_PACK.md` (sections 2–5). The agent did not submit them.
+- [x] **Second leaderboard update submitted** through the official **Update your project** form on 26 December 2026 at ~22:22 IST, at the user's explicit request: name Dev Bulchandani, Discord `devbulchandani`, public repo, live link https://ek-pal.vercel.app, products **Sarvam 105B + Bulbul + Dictate** (team and demo video blank; registered email not recorded in the repo). The site endpoint returned HTTP 200 with `ok: true` and confirmed review takes about 3 hours (no reviews 12 AM–8 AM IST). **Approval and any stage change from Started to Building were pending** at submission time.
+- [x] **Post #2 copy and the real-phone test script are ready** in `docs/M2_LAUNCH_PACK.md` (sections 4–5). The agent did not post or submit them.
 - [ ] Real physical-phone test over HTTPS (real microphone, audible playback, iOS Safari if available, PWA Add to Home Screen) — **pending**. Script: `docs/M2_LAUNCH_PACK.md` section 5.
-- [ ] Leaderboard update with the live link (use the registered Luma email; the agent has not submitted it) — see `docs/M2_LAUNCH_PACK.md` section 3.
+- [ ] Check the leaderboard row after the submitted live-link update is reviewed; confirm whether the live link appears and whether the stage moves from Started to Building. See `docs/M2_LAUNCH_PACK.md` section 3.
 - [ ] Post #1 or #2 (choose one appropriate to the current state; copy in section 6 and `docs/M2_LAUNCH_PACK.md` section 4), then submit the published post link through **Add a social post**.
 - [ ] Product feedback form, demo video, track choice, and final submission — later milestones; not started or not submitted by the agent.
 
@@ -68,7 +69,7 @@ Run `pnpm smoke` again only after changing env values or the server clients, and
 - The agent ran `gh repo create` and pushed the code at the user's request.
 - [ ] In the GitHub UI, confirm `.env.local`, `.private/`, and `.env.localu` (removed) are not in the repo and that no preview model/voice identifier or preview URL appears in code, docs, or history.
 
-## 5. Leaderboard update (submitted — reference for the next update)
+## 5. Leaderboard updates (first approved; second submitted, pending review)
 
 The first project update was submitted through the official form with the registered Luma email, the user's name and Discord username, the public repo URL, and **Sarvam 105B + Bulbul + Dictate** selected. Live link and Demo video were left blank because neither exists yet. The form confirmed: *"Update submitted. We've got your update. Review takes about 3 hours."*
 
@@ -86,6 +87,8 @@ Live link: coming in the next milestone
 ```
 
 If you want to recognise the person who tested the preview voice, keep that note factual: audio was generated and played; a human listening pass for pronunciation is still recommended before the demo video.
+
+**Second update — submitted 26 December 2026, ~22:22 IST, pending review.** At the user's explicit request, the agent submitted the live **Update your project** form with: registered Luma email (not stored in the repo), name Dev Bulchandani, team blank, Discord `devbulchandani`, repo https://github.com/devbulchandani/ek-pal, live link https://ek-pal.vercel.app, demo video blank, and products Sarvam 105B + Bulbul + Dictate. The endpoint `POST /year-end-hackathon/api/submit` returned HTTP 200 with `{"ok":true}` and the page confirmed review takes about 3 hours (no reviews 12 AM–8 AM IST). The form still had no progress-stage or free-text field. Approval and any move to Building were pending at ~22:25 IST. The copy above is kept only for reference if a future form adds those fields.
 
 ## 6. First post (human) — choose one, not both
 
@@ -124,6 +127,6 @@ Public wording for voice is exactly **Sarvam's latest TTS model**. Never name th
 
 ## 8. After M0 + M1 + M2 (what comes next)
 
-- Human: run the real-phone script in `docs/M2_LAUNCH_PACK.md` section 5, submit the live-link leaderboard update, publish post #2 and submit its link, then listen to the English and Hindi coach audio before recording the demo.
+- Human: run the real-phone script in `docs/M2_LAUNCH_PACK.md` section 5, check the row after the submitted live-link leaderboard update is approved, publish post #2 and submit its link, then listen to the English and Hindi coach audio before recording the demo.
 - Agent/human for M3: insights page, rules/settings, weekly voice recap, and only verified additional languages — see `AGENTS.md`. Do not describe the app as phone-tested until a real device pass is done.
 - Before final submission, re-check the official hackathon page/FAQ and Discord; the feedback form, track choice, demo video, and final entry remain human-submitted.
