@@ -3,6 +3,7 @@
 **UPI is instant. Take one pause.**
 
 **Repo:** https://github.com/devbulchandani/ek-pal
+**Live app:** https://ek-pal.vercel.app
 
 Ek Pal is a mobile-first PWA that adds one calm, intentional pause before an impulsive UPI purchase. Say or type what you are about to buy. Ek Pal reads it, applies a simple pause rule, speaks a short coach line, and lets you decide: skip and mark the amount in a virtual jar, or pay anyway after the pause.
 
@@ -10,23 +11,24 @@ It is **not** a bank, wallet, or payment app. It has no UPI access, no real-mone
 
 > The jar is a commitment ledger, not a bank balance. It records money you chose not to spend; you move the real money to savings yourself.
 
-## What works in this milestone
+## What works
 
-This repository contains the M0 + M1 walking skeleton:
+This repository contains M0–M2: the pause loop, optional voice capture, and a public HTTPS deployment.
 
 - **One page, one clear flow:** `capture → analyzing → coach → waiting → resolved`.
 - **Text always works:** the purchase input is always visible on the home screen. "Try an example" fills `Swiggy 480` or `Medicines 650`.
-- **Optional voice capture:** record up to 25 seconds, upload in memory, and get cleaned text from Sarvam Dictate. Microphone denial, unsupported browsers, missing API configuration, silence, and upload errors all leave the text path usable.
+- **Optional voice capture:** record up to 25 seconds, upload in memory, and get cleaned text from Sarvam Dictate into the editable purchase field. Microphone denial, unsupported browsers, missing API configuration, silence, empty clips, and request errors all leave the text path usable and keep what you already typed.
 - **Sarvam 105B reading:** `/api/coach` asks the model for a strict seven-key JSON shape, validates it with Zod, repairs once if the JSON is unusable, and otherwise falls back to a deterministic local reader. The rule engine in `lib/rules.ts` — never the model — owns the pause length.
 - **Deterministic pause rules:** no pause for needs and wants under ₹100; 60 seconds for ₹100–₹999 wants/habits; 10 minutes for ₹1,000+ wants/habits; at least 10 minutes for food delivery between 21:00 and 02:00 local time. The longest matching pause wins, and "It was a need" cancels the pause before the timer starts.
-- **Spoken coach, text first:** `/api/voice` calls Sarvam's latest TTS model configured only through a server env var, with a 90-second timeout. An optional stable fallback model can be configured. If voice is unavailable, the coach note and the rest of the pause still work.
+- **Spoken coach, text first:** `/api/voice` calls Sarvam's latest TTS model configured only through a server env var, with a 90-second timeout. An optional stable fallback model can be configured. The coach note appears immediately; audio may arrive a few seconds later, and a failed or stalled voice request never blocks the pause controls.
 - **Honest outcomes:** "Skip & save" persists a local record and fills the illustrated coin jar. "Pay anyway" is locked behind a live countdown and, once it ends, opens a reminder sheet that says Ek Pal will not pay or open a UPI app. Paying is logged without judgement.
 - **Pause Receipt:** every resolved outcome gets a receipt with a tear edge and an outcome stamp.
 - **English + Hindi:** UI copy and generated coach lines in both languages; Hindi coach lines are written in Devanagari.
 - **PWA basics:** web manifest, 192/512/maskable icons, apple-touch-icon, theme color, standalone display. There is no service worker or offline mode yet.
 - **Local-first storage:** one versioned `localStorage` key, `ekpal.v1`, validated with Zod. Corrupt or unknown data falls back to a clean jar. "Reset jar" is a manual action with a confirmation.
+- **Public deployment:** https://ek-pal.vercel.app on Vercel (Next.js preset, Node.js 26.x functions in `iad1`). The production build registers `/api/voice` with a 120-second timeout and `/api/coach` and `/api/transcribe` with 60-second timeouts.
 
-Out of scope for this milestone: insights and rules pages, the Voice Lab, additional languages, deployment, and production monitoring. The next milestone is described at the end.
+Not yet built: insights and rules pages, the Voice Lab, additional languages, a service worker/offline mode, and production monitoring. A real physical-phone pass is still pending; see [Verification status](#verification-status-26-december-2026-ist) and `docs/M2_LAUNCH_PACK.md`.
 
 ## Run locally
 
@@ -67,6 +69,39 @@ Only `NEXT_PUBLIC_APP_NAME` and `NEXT_PUBLIC_APP_URL` are public. Everything nam
 Public wording for the voice model is always **“Sarvam's latest TTS model.”** Do not publish its identifier, version, preview link, or `.env.local` contents.
 
 The preview model is in early access and may be slower than the stable model. The route gives it up to `SARVAM_TTS_TIMEOUT_MS` (default 90 seconds, capped at 110 seconds), keeps total primary-plus-fallback time inside the route's 120-second limit, and never blocks the coach text on audio. Each pause makes at most one latest-voice request and, when a fallback is configured and eligible, one fallback request.
+
+### Live deployment (Vercel)
+
+- **Live URL:** https://ek-pal.vercel.app (Vercel project `ek-pal`, Next.js preset, Node.js 26.x).
+- **Production env:** every non-empty `SARVAM_*` value from the local `.env.local` is set in Vercel Production as a sensitive value, together with `NEXT_PUBLIC_APP_NAME=Ek Pal` and `NEXT_PUBLIC_APP_URL=https://ek-pal.vercel.app`. `SARVAM_TTS_FALLBACK_MODEL` is blank, so a failed latest-voice call returns a typed error and the UI stays text-only.
+- **Deploys:** the project is deployed from this checkout with the Vercel CLI (`vercel --prod`) and is **not Git-connected**, so pushing to GitHub does not redeploy by itself. Redeploy after changes, or connect the repo in the Vercel dashboard to enable Git deploys.
+
+To deploy after app changes:
+
+```bash
+vercel --prod
+```
+
+To create a fresh project on your own Vercel account:
+
+```bash
+vercel link --yes
+vercel project update <your-project> --framework nextjs
+# Add each key from .env.local to Production in the Vercel dashboard or with:
+#   vercel env add <NAME> production
+# Set NEXT_PUBLIC_APP_URL to your final HTTPS origin, then:
+vercel --prod
+```
+
+You need to be logged in first (`vercel login`); never put a token in the repo or chat.
+
+Host caveats confirmed on 26 December 2026:
+
+- The project must use the **Next.js** framework preset. With the preset left as "Other", the build ran but Vercel served only `public/`, so `/` and every API route returned 404. `vercel project update ek-pal --framework nextjs` fixed it.
+- Deployment-specific URLs (`ek-…-devs-projects-2d9ee08c.vercel.app`) redirect to Vercel SSO on this Hobby team. The public production alias is https://ek-pal.vercel.app.
+- The deployed functions are Node.js 26.x in `iad1`. `/api/voice` has a 120-second timeout (enough for the 90-second preview path and optional fallback); `/api/coach` and `/api/transcribe` have 60-second timeouts.
+- `NEXT_PUBLIC_APP_URL` is read at build time for page metadata, so redeploy after changing it.
+- Vercel's request body limit is lower than the route's 10 MB upload cap; a 25-second phone recording is far smaller in practice (the WebM/Opus recording and the M4A/AAC fixture were under 100 KB).
 
 ### Checks
 
@@ -167,6 +202,7 @@ lib/
 tests/                     96 Vitest tests, no live calls
 scripts/smoke-sarvam.mjs   manual live smoke, not used by tests or build
 docs/LAUNCH_DAY1.md        human checklist + first update/post drafts
+docs/M2_LAUNCH_PACK.md     M2 status, remaining human steps, post #2 copy
 ```
 
 ## Privacy and limits
@@ -177,16 +213,33 @@ docs/LAUNCH_DAY1.md        human checklist + first update/post drafts
 - The jar only records choices on this device. Clearing browser storage or pressing "Reset jar" removes them. This is a prototype for the Sarvam Year-End Hackathon, not financial advice.
 - No dark patterns: no shame copy, no fake counts, no invented amounts, no fake product calls. If a live Sarvam call has not succeeded yet, the UI says the local fallback or text-only state is in use.
 
-## Verification status (25 December 2026, IST)
+## Verification status (26 December 2026, IST)
 
-- `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` were run locally for this skeleton.
-- All 96 automated tests ran against pure logic, an in-memory storage shim, and mocked `fetch`; no live Sarvam calls were made by tests.
-- **Live verification (evening IST):** the one-shot `pnpm smoke` succeeded once with no retries: Sarvam 105B chat in 456 ms, Sarvam's latest TTS model in 1,534 ms, and Dictate in 771 ms. No warnings or fallbacks surfaced.
-- **App-level live verification:** `/api/coach` returned a real 105B reading (`usedFallback: false`) for `Swiggy pe 480 ka order` in about 0.58 s. The browser then loaded the spoken note through `/api/voice` (HTTP 200 in about 7.3 s) and played a valid 14.72 s WAV. A separate Hindi request from the verified Hindi voice returned HTTP 200 in about 2.4 s with a valid 10.24 s WAV and no route warnings.
-- These are single-run measurements and will vary. Live calls remain manual/opt-in; the tests and build never spend credits.
+**Automated checks.** `pnpm lint`, `pnpm typecheck`, `pnpm test` (6 files, 96 tests; all upstream calls mocked), and `pnpm build` pass. No app-code defect was confirmed during M2, so no app logic changed and the 96 tests from M1 remain the suite. No test or build step makes a live Sarvam call.
 
-## What's next (M2)
+**Live production — https://ek-pal.vercel.app:**
 
-The next milestone is the public, phone-tested loop: deploy to Vercel with server-only env vars, test voice capture + Dictate + the spoken pause on a real phone, and verify no secret leaks into the client bundle. Track choice, leaderboard update, and final submission remain human decisions.
+- `GET /` returns 200 over HTTPS with the expected title; `/manifest.webmanifest` and the icons return 200; an unknown path returns 404. Validation checks return typed JSON without upstream calls: empty coach input 400, a 501-character voice request 400, a PDF upload to transcribe 415.
+- **English flow in headless Chrome (390×844 viewport, Chrome fake capture device playing a macOS `say` speech fixture — a synthetic microphone, not a physical phone):** MediaRecorder recorded WebM/Opus → `POST /api/transcribe` 200 with "Swiggy Pay 480 rupees K Order." The transcript was edited in place to "Swiggy 480" → `POST /api/coach` 200, Sarvam 105B, `usedFallback: false`, confidence 0.95, kind `want`, 60-second rule → `POST /api/voice` 200, `audio/wav`, latest model tier, route `latencyMs` 3,615, `warnings: []`; the audio control became enabled and was clicked (explicit "Speaking…" playback was confirmed on the local production build, and on production in the Hindi run below). "Start the 1-minute pause" locked "Pay anyway" with the countdown; after the real 60 seconds the button read "Pay anyway" and was enabled. "Skip & save ₹480" produced a paused receipt; the jar showed ₹480 / 1 paused / 1 skipped and still did after a reload.
+- **Hindi flow:** switched to हिंदी and submitted "स्विगी पे 480 का ऑर्डर" → `POST /api/coach` 200, Devanagari coach line, `usedFallback: false`, 60-second rule. The first voice request stayed pending in headless Chrome, and the UI switched to its text-only fallback ("आवाज़ अभी नहीं आ रही…"). Resubmitting after Edit purchase → `/api/coach` 200 and `/api/voice` 200, latest tier, route `latencyMs` 3,323, `warnings: []`; clicking play showed "बोल रहे हैं…". A direct fetch of the earlier Hindi line from the same browser also returned 200 in 6.05 s (`latencyMs` 2,810). Starting and skipping produced the Hindi receipt; the jar showed ₹960 / 2 paused and still did after a reload.
+- **Dictate format checks:** the WebM check used the real `audio/webm;codecs=opus` MediaRecorder output. A fragmented AAC `.m4a` file standing in for iOS Safari's `audio/mp4` output was POSTed to production `/api/transcribe` with type `audio/mp4` → 200 in 3.10 s ("Swiggy Pay ₹480 K ORDER."). A real iPhone recording was not made.
+- **Missing amount:** `POST /api/coach` with `{"text":"Swiggy", …}` returned 422 `AMOUNT_MISSING` in 1.60 s and no guessed amount.
+- **Secret scan:** the production HTML and its static JS/CSS assets, the local `.next/static` bundle, `public/`, the tracked worktree, and full git history were scanned for the non-public values in `.env.local` and the local preview notes (API key, TTS model ID, speaker IDs, preview docs URL). Zero hits. Error-code names such as `SARVAM_NOT_CONFIGURED` appear in client code; values do not.
+
+**Additional browser checks (local production build on port 3100 and local dev server):**
+
+- The same English and Hindi live flows passed against `pnpm start --port 3100`: English voice route `latencyMs` 2,302, Hindi voice 4,058, latest tier, `warnings: []`, jar ₹480 then ₹960 and persisted across reloads. The WebM Dictate call also passed there.
+- Permission denied: Chrome without fake-UI permission showed "Mic permission is off. No problem — type it instead."; typed text stayed in the field.
+- Manual stop, re-record, failed transcription, failed coach, failed voice: the mocked transcribe network failure showed the mic error and kept existing text; speaking again worked. A coach network failure showed "Try again", preserved the purchase text, and retry succeeded. A voice network failure showed the text-only note while the coach line and controls stayed usable.
+- 25-second auto-stop: with `/api/transcribe` mocked, recording auto-stopped at the cap and returned the mocked transcript without a tap; no live credits were spent.
+- Mocked 2-second pause: "Pay anyway" was disabled at 00:02, enabled at 00:00, opened the "Still want to?" sheet (no PSP handoff), and confirming produced a "PAID AFTER PAUSE" receipt; the jar stayed ₹0 / 1 paused / 0 skipped. "It was a need" before the timer cancelled the pause, showed "Okay, pay", and logged a paid receipt with 0 paused. These timer and sheet branches were exercised with a mocked shorter pause; the real production 60-second countdown was verified separately as described above.
+
+**Not yet verified (human actions):** a physical phone over HTTPS with its real microphone (including iOS Safari MediaRecorder and audible playback), PWA "Add to Home Screen" install, post #2, the leaderboard update, the feedback form, the demo video, and final submission. Copy, fields, and a short phone test script are in `docs/M2_LAUNCH_PACK.md`.
+
+**Voice quality observation:** the Hinglish test clip transcribed as "Swiggy Pay 480 rupees K Order." (amount and merchant intact, Hindi particles romanised differently). The transcript is editable before analysis. The varied generated coach lines are recorded in the launch pack for the product-feedback draft. Single-run measurements will vary; live calls remain manual/opt-in and never run in tests or the build.
+
+## What's next (M3 and human steps)
+
+The next build milestone is M3 (insights page, rules/settings, weekly voice recap, and additional languages only after each is verified end to end). Before that, a human should run the phone test script in `docs/M2_LAUNCH_PACK.md`, submit the live-link leaderboard update, and post #2. Track choice and final submission remain human decisions.
 
 Built for the **Sarvam Year-End Hackathon**.
