@@ -7,6 +7,8 @@ Read this whole file before writing code. It is the operating contract for this 
 **Hackathon:** Sarvam Year-End Hackathon, 25–30 December 2026.
 **Status when this file was written:** 25 December 2026, afternoon IST. The hackathon is live; registration is closed; the user is registered. The repo has docs only — no app scaffold yet.
 
+**Current state for a new session (26 December 2026, ~14:40 IST):** M0 + M1 are implemented, live-verified, and pushed; the repo is no longer docs-only. Public repo: https://github.com/devbulchandani/ek-pal. Read `docs/M2_HANDOFF_PROMPT.md` before starting M2. There is no public deployment, real-phone test, or post #2 yet. Leaderboard at last check: Started, 83 points, 0 posts. All live-service, secret-handling, and human-approval rules below still apply.
+
 ---
 
 ## 1. Mission and deadline

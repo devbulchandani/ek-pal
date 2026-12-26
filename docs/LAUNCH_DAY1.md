@@ -2,13 +2,13 @@
 
 This is for the human. At the user's explicit request, the agent created and pushed the public GitHub repo, ran the live smoke and app voice tests, and submitted the project leaderboard update on 25 December 2026. The agent has not made a social post, added a social-post link, or submitted the final entry.
 
-## Current status — evening, 25 December 2026 (IST)
+## Current status — updated 26 December 2026, ~14:40 IST
 
 - [x] Server secrets are configured in the ignored `.env.local`: API key, preview TTS model, default voice, and a verified Hindi voice.
 - [x] `pnpm smoke` passed once with no retries: Sarvam 105B chat (456 ms), Sarvam's latest TTS model (1,534 ms), Dictate (771 ms). No warnings or fallbacks surfaced.
 - [x] The real browser flow loaded a spoken coach through `/api/voice` and played a valid 14.72 s WAV. The Hindi voice returned a valid 10.24 s WAV. Audio playback is verified in Chromium; a human should still listen for pronunciation and tone before recording the demo.
 - [x] Public repository: https://github.com/devbulchandani/ek-pal
-- [x] Project leaderboard update submitted through the official **Send update** form on 25 December 2026 (evening IST), selecting **Sarvam 105B, Bulbul, and Dictate**. The form confirmed submission; review is pending (about 3 hours).
+- [x] Project leaderboard update submitted through the official **Send update** form on 25 December 2026 and approved by 26 December. The leaderboard row now shows **#806 Dev Bulchandani (@devbulchandani), Started, 83 points, 1-day streak, 0 posts**, with **Sarvam 105B, Bulbul, and Dictate**. A corrected resubmission fixed the Discord handle from `de` to `devbulchandani`.
 - [ ] Post #1 (copy in section 6).
 - [ ] Deploy and test on a real phone (M2).
 
@@ -66,6 +66,8 @@ Run `pnpm smoke` again only after changing env values or the server clients, and
 ## 5. Leaderboard update (submitted — reference for the next update)
 
 The first project update was submitted through the official form with the registered Luma email, the user's name and Discord username, the public repo URL, and **Sarvam 105B + Bulbul + Dictate** selected. Live link and Demo video were left blank because neither exists yet. The form confirmed: *"Update submitted. We've got your update. Review takes about 3 hours."*
+
+It was approved by **26 December, 14:39 IST**: the public leaderboard row is **#806, Started, 83 points, 1-day streak, 0 posts**, with the correct handle `@devbulchandani`.
 
 The live form had no progress-stage or free-text field. If a later form adds one, this is the accurate current copy:
 
