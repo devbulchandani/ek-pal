@@ -2,6 +2,8 @@
 
 Status as of **26 December 2026, ~22:25 IST**. The app is live and tested from this Mac. At the user's explicit request, the agent submitted a second leaderboard update on 26 December at ~22:22 IST (pending review; section 3). A physical-phone pass, social post, feedback form, demo video, and final submission are still human actions. The agent has not posted, submitted the feedback form or final entry, or used any account other than the authorized Vercel deployment session and the requested leaderboard update.
 
+> **Historical note (27 December 2026):** M3 has since shipped `/insights`, `/rules`, a weekly voice recap and Marathi/Bengali; see `docs/M3_LAUNCH_PACK.md` and the README verification section. The recording/format notes and the real-phone script here remain useful; post #2 drafts are kept for reference.
+
 ## 1. What is live
 
 | Item | Value |

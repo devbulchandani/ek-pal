@@ -13,9 +13,9 @@ It is **not** a bank, wallet, or payment app. It has no UPI access, no real-mone
 
 ## What works
 
-This repository contains M0–M2: the pause loop, optional voice capture, and a public HTTPS deployment.
+This repository contains M0–M3: the pause loop with optional voice capture, an insights page, rules & settings, a weekly voice recap, four languages, and a public HTTPS deployment.
 
-- **One page, one clear flow:** `capture → analyzing → coach → waiting → resolved`.
+- **One clear pause flow:** `capture → analyzing → coach → waiting → resolved`, all on the home screen.
 - **Text always works:** the purchase input is always visible on the home screen. "Try an example" fills `Swiggy 480` or `Medicines 650`.
 - **Optional voice capture:** record up to 25 seconds, upload in memory, and get cleaned text from Sarvam Dictate into the editable purchase field. Microphone denial, unsupported browsers, missing API configuration, silence, empty clips, and request errors all leave the text path usable and keep what you already typed.
 - **Sarvam 105B reading:** `/api/coach` asks the model for a strict seven-key JSON shape, validates it with Zod, repairs once if the JSON is unusable, and otherwise falls back to a deterministic local reader. The rule engine in `lib/rules.ts` — never the model — owns the pause length.
@@ -23,12 +23,15 @@ This repository contains M0–M2: the pause loop, optional voice capture, and a 
 - **Spoken coach, text first:** `/api/voice` calls Sarvam's latest TTS model configured only through a server env var, with a 90-second timeout. An optional stable fallback model can be configured. The coach note appears immediately; audio may arrive a few seconds later, and a failed or stalled voice request never blocks the pause controls.
 - **Honest outcomes:** "Skip & save" persists a local record and fills the illustrated coin jar. "Pay anyway" is locked behind a live countdown and, once it ends, opens a reminder sheet that says Ek Pal will not pay or open a UPI app. Paying is logged without judgement.
 - **Pause Receipt:** every resolved outcome gets a receipt with a tear edge and an outcome stamp.
-- **English + Hindi:** UI copy and generated coach lines in both languages; Hindi coach lines are written in Devanagari.
+- **Four languages:** English, Hindi, Marathi and Bengali UI copy, deterministic fallback reader, 105B coach lines in the selected language (Devanagari for Hindi and Marathi, Bengali script for Bengali), and server-configured per-language TTS voices. Native-script audio was verified live for each language (see [Verification status](#verification-status-27-december-2026-ist)); a native-speaker copy review is still recommended.
 - **PWA basics:** web manifest, 192/512/maskable icons, apple-touch-icon, theme color, standalone display. There is no service worker or offline mode yet.
-- **Local-first storage:** one versioned `localStorage` key, `ekpal.v1`, validated with Zod. Corrupt or unknown data falls back to a clean jar. "Reset jar" is a manual action with a confirmation.
+- **Local-first storage:** one versioned `localStorage` key, `ekpal.v1`, validated with Zod. Corrupt or unknown data falls back to a clean jar. "Reset jar" is a manual action with a confirmation; it clears records and receipts while keeping the current language and goal.
+- **Insights (`/insights`):** saved total, goal progress bar, paused and skipped counts, skip rate, top trigger, and a last-7-days recap with **Play recap** that speaks the recap through `/api/voice`. The recap text shows immediately; one request is made per tap, and a failed or blocked voice request leaves the text usable.
+- **Rules & settings (`/rules`):** the default rules in plain language, an editable whole-rupee savings goal (validated, stored as integer paise), a four-language picker, an AI-voice disclosure, and a reset control with confirmation.
+- **Navigation:** fixed, thumb-sized bottom nav (Pause / Insights / Rules) and a header language pill that opens the language picker.
 - **Public deployment:** https://ek-pal.vercel.app on Vercel (Next.js preset, Node.js 26.x functions in `iad1`). The production build registers `/api/voice` with a 120-second timeout and `/api/coach` and `/api/transcribe` with 60-second timeouts.
 
-Not yet built: insights and rules pages, the Voice Lab, additional languages, a service worker/offline mode, and production monitoring. A real physical-phone pass is still pending; see [Verification status](#verification-status-26-december-2026-ist) and `docs/M2_LAUNCH_PACK.md`.
+Not yet built: the Voice Lab, a service worker/offline mode, additional languages beyond these four, and production monitoring. A real physical-phone pass is still pending; see [Verification status](#verification-status-27-december-2026-ist) and `docs/M3_LAUNCH_PACK.md`.
 
 ## Run locally
 
@@ -56,14 +59,14 @@ Only `NEXT_PUBLIC_APP_NAME` and `NEXT_PUBLIC_APP_URL` are public. Everything nam
 | `SARVAM_API_KEY` | live Sarvam calls | Put it in the ignored `.env.local`. Never commit it or ask someone to paste it into chat. |
 | `SARVAM_CHAT_MODEL` | chat | Optional; defaults to `sarvam-105b-conversations`. |
 | `SARVAM_TTS_MODEL` | spoken coach | Server-only. Set this to the model ID for **Sarvam's latest TTS model** from your local preview-access notes. Never commit the value. |
-| `SARVAM_TTS_SPEAKER` | optional default voice | Default speaker for the latest TTS model. If both this and the per-language override are blank, `speaker` is omitted so the model can use its default. |
-| `SARVAM_TTS_LANGUAGE` | optional TTS language | Defaults to `en-IN` for English/default requests; Hindi UI requests always use `hi-IN` so Devanagari lines are spoken as Hindi. Use a language code supported by the model. |
-| `SARVAM_DICTATE_LANGUAGE` | optional Dictate language | Defaults to `en-IN` for English/default requests; Hindi UI requests always use `hi-IN`. |
+| `SARVAM_TTS_SPEAKER` | optional English default voice | Speaker for the latest TTS model when the language is English and `SARVAM_TTS_SPEAKER_EN` is blank. It is **never** reused for another language. |
+| `SARVAM_TTS_LANGUAGE` | optional TTS language | Defaults to `en-IN` for English requests only. Other UI languages use their native codes automatically: `hi-IN`, `mr-IN`, `bn-IN`. |
+| `SARVAM_DICTATE_LANGUAGE` | optional Dictate language | Defaults to `en-IN` for English requests only; Hindi, Marathi and Bengali use `hi-IN`, `mr-IN`, `bn-IN`. |
 | `SARVAM_TTS_TIMEOUT_MS` | optional voice timeout | Defaults to `90000`; clamped to 5,000–110,000 ms so primary-plus-fallback stays inside the route's 120-second limit. |
 | `SARVAM_TTS_MAX_TEXT_CHARS` | optional voice text limit | Defaults to 500 and is hard-capped at 500. Longer requests return `422 TEXT_TOO_LONG` without calling upstream. |
 | `SARVAM_TTS_FALLBACK_MODEL` | optional voice fallback | A stable TTS model to try once if the latest voice is rejected or times out. Leave blank to stay text-only on failure. |
-| `SARVAM_TTS_SPEAKER_EN`, `SARVAM_TTS_SPEAKER_HI` | optional overrides | Per-language verified speaker IDs for the latest model; these take precedence over `SARVAM_TTS_SPEAKER`. |
-| `SARVAM_TTS_FALLBACK_SPEAKER_EN`, `SARVAM_TTS_FALLBACK_SPEAKER_HI` | optional | Speaker IDs for the stable fallback model. |
+| `SARVAM_TTS_SPEAKER_EN`, `SARVAM_TTS_SPEAKER_HI`, `SARVAM_TTS_SPEAKER_MR`, `SARVAM_TTS_SPEAKER_BN` | optional per-language voices | Verified speaker IDs for the latest model, one per UI language. Only English may fall back to `SARVAM_TTS_SPEAKER`; Hindi, Marathi and Bengali need their own speaker value or the request omits `speaker`. |
+| `SARVAM_TTS_FALLBACK_SPEAKER_EN`, `SARVAM_TTS_FALLBACK_SPEAKER_HI`, `SARVAM_TTS_FALLBACK_SPEAKER_MR`, `SARVAM_TTS_FALLBACK_SPEAKER_BN` | optional | Speaker IDs for the stable fallback model, per language. |
 | `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL` | public app metadata | Safe for the browser. Default to `Ek Pal` and `http://localhost:3000`; set the real HTTPS origin before deploying. |
 
 Public wording for the voice model is always **“Sarvam's latest TTS model.”** Do not publish its identifier, version, preview link, or `.env.local` contents.
@@ -73,7 +76,7 @@ The preview model is in early access and may be slower than the stable model. Th
 ### Live deployment (Vercel)
 
 - **Live URL:** https://ek-pal.vercel.app (Vercel project `ek-pal`, Next.js preset, Node.js 26.x).
-- **Production env:** every non-empty `SARVAM_*` value from the local `.env.local` is set in Vercel Production as a sensitive value, together with `NEXT_PUBLIC_APP_NAME=Ek Pal` and `NEXT_PUBLIC_APP_URL=https://ek-pal.vercel.app`. `SARVAM_TTS_FALLBACK_MODEL` is blank, so a failed latest-voice call returns a typed error and the UI stays text-only.
+- **Production env:** every non-empty `SARVAM_*` value from the local `.env.local` is set in Vercel Production as a sensitive value, including the per-language speakers for English, Hindi, Marathi and Bengali, together with `NEXT_PUBLIC_APP_NAME=Ek Pal` and `NEXT_PUBLIC_APP_URL=https://ek-pal.vercel.app`. `SARVAM_TTS_FALLBACK_MODEL` is blank, so a failed latest-voice call returns a typed error and the UI stays text-only.
 - **Deploys:** the project is deployed from this checkout with the Vercel CLI (`vercel --prod`) and is **not Git-connected**, so pushing to GitHub does not redeploy by itself. Redeploy after changes, or connect the repo in the Vercel dashboard to enable Git deploys.
 
 To deploy after app changes:
@@ -156,15 +159,22 @@ All money is handled as integer paise.
 - **Expired / unresolved / active** events never count as saved. Refresh mid-pause discards that uncommitted event rather than counting it.
 - A duplicate record id counts once. Goal progress is capped at 100% for display, while the exact paise total is kept.
 
+### Insights, recap and settings
+
+- `/insights` shows the saved total, goal progress, paused count, skipped count, skip rate, top trigger and a seven-day recap from the same local ledger. The empty state shows the jar and a way back to the pause flow.
+- The weekly recap covers records resolved in the last 7 days (`resolvedAt`, falling back to `createdAt`), deduplicated by id. Only finished skips add to the recap amount; the top trigger is the category with the most skipped paise in that window. The recap sentence is generated from translation templates so it stays in the selected language and under the 500-character TTS limit.
+- **Play recap** makes one `/api/voice` request per tap and caches the clip for that recap text. If the browser blocks playback after the async fetch, the button stays ready with a “tap to play” hint; if voice fails, the recap text remains with a quiet note.
+- `/rules` edits the savings goal as whole rupees (₹100–₹10,00,00,000, stored as integer paise), offers the four-language picker, explains the default rules, discloses that the voice is AI-generated, and can reset the local jar with confirmation. Reset clears records and receipts but keeps the current goal and language.
+
 ## API routes
 
 All routes return typed JSON errors as `{ "error": { "code", "message", "retryable" } }`. Logs never include request bodies, audio, keys, or generated speech.
 
 | Route | What it does | Key failure behaviour |
 |---|---|---|
-| `POST /api/coach` | Validates `{ text, language, localHour, goalPaise? }`; extracts with Sarvam 105B or local fallback; applies the rule engine. | Missing key or model/transport failure → labelled deterministic fallback. Missing amount → `422 AMOUNT_MISSING`. |
-| `POST /api/transcribe` | Validates a multipart clip (allowed audio MIME types, max 10 MB) and language; forwards in memory to Dictate (`/v2/dictate`, clip mode, `mode=codemix`, small merchant vocabulary). | Missing key → `503 SARVAM_NOT_CONFIGURED` before reading the upload. Empty speech → `422 NO_SPEECH`. Unsupported type → `415 UNSUPPORTED_AUDIO`. |
-| `POST /api/voice` | Validates `{ text, language }` against the env text limit (default 500, hard cap 500); calls `/text-to-speech` with `SARVAM_TTS_MODEL`, the env default voice/language, and `SARVAM_TTS_TIMEOUT_MS`. Returns `{ audioBase64, mimeType, warnings, requestId, latencyMs, modelTier }`. | Missing key or model → `503`. Text over limit → `422 TEXT_TOO_LONG`. After one optional stable fallback, failures return typed errors so the UI stays text-only. |
+| `POST /api/coach` | Validates `{ text, language, localHour, goalPaise? }` for `en`, `hi`, `mr`, `bn`; extracts with Sarvam 105B or the local fallback; applies the rule engine and writes the rule/goal clause in the selected language. | Missing key or model/transport failure → labelled deterministic fallback. Missing amount → `422 AMOUNT_MISSING`. |
+| `POST /api/transcribe` | Validates a multipart clip (allowed audio MIME types, max 10 MB) and language; forwards in memory to Dictate (`/v2/dictate`, clip mode, `mode=codemix`, small merchant vocabulary) with `en-IN`, `hi-IN`, `mr-IN` or `bn-IN`. | Missing key → `503 SARVAM_NOT_CONFIGURED` before reading the upload. Empty speech → `422 NO_SPEECH`. Unsupported type → `415 UNSUPPORTED_AUDIO`. |
+| `POST /api/voice` | Validates `{ text, language }` against the env text limit (default 500, hard cap 500); calls `/text-to-speech` with `SARVAM_TTS_MODEL`, the language's own `language_code` and `SARVAM_TTS_SPEAKER_<LANG>` (English may use `SARVAM_TTS_SPEAKER`), and `SARVAM_TTS_TIMEOUT_MS`. Returns `{ audioBase64, mimeType, warnings, requestId, latencyMs, modelTier }`. | Missing key or model → `503`. Text over limit → `422 TEXT_TOO_LONG`. After one optional stable fallback, failures return typed errors so the UI stays text-only. |
 
 Server code lives in `lib/sarvam/` (`chat.ts`, `dictate.ts`, `tts.ts`) with endpoint formats based on the current [Sarvam docs](https://docs.sarvam.ai).
 
@@ -173,6 +183,8 @@ Server code lives in `lib/sarvam/` (`chat.ts`, `dictate.ts`, `tts.ts`) with endp
 ```text
 app/
   page.tsx                 home + pause flow
+  insights/page.tsx        saved total, stats, weekly voice recap
+  rules/page.tsx           default rules, goal, language, reset
   layout.tsx               fonts, metadata, viewport
   globals.css              ledger-paper design system + motion
   manifest.ts              PWA manifest
@@ -181,28 +193,36 @@ app/
   api/voice/route.ts
 components/
   pause-app.tsx            client state machine, audio + recorder lifecycle
+  app-nav.tsx              fixed Pause / Insights / Rules bottom navigation
+  site-header.tsx          brand, language shortcut
+  site-footer.tsx          shared footer disclaimer + optional action
   capture-card.tsx         text, voice, examples, error states
   coach-card.tsx           coach + countdown ring + locked pay-anyway
   pause-receipt.tsx        tear-edge receipt
   pay-sheet.tsx            "Still want to?" confirmation
   savings-jar.tsx          illustrated SVG jar with coin animation
+  insights-view.tsx        ledger stats + recap audio lifecycle
+  rules-view.tsx           goal form, language picker, reset
   ek-pal-logo.tsx
 lib/
   types.ts                 Zod schemas + shared types
   rules.ts                 deterministic rule engine
   ledger.ts                pure integer ledger summary
+  insights.ts              last-7-days roll-up + recap sentence
+  settings.ts              whole-rupee goal input parsing
   coach.ts                 fallback extraction + prompt-independent coach line
   coach-service.ts         model → rule orchestration
   client-api.ts            browser fetch helpers
   storage.ts               versioned localStorage
   ledger-store.ts          useSyncExternalStore wrapper
-  i18n.ts                  English + Hindi copy, INR/duration formatting
+  i18n.ts                  English, Hindi, Marathi, Bengali copy + formatting
   errors.ts, http.ts       typed errors + route helpers
   sarvam/                  server-only Sarvam clients
-tests/                     96 Vitest tests, no live calls
+tests/                     8 Vitest files, 133 tests, no live calls
 scripts/smoke-sarvam.mjs   manual live smoke, not used by tests or build
 docs/LAUNCH_DAY1.md        human checklist + first update/post drafts
 docs/M2_LAUNCH_PACK.md     M2 status, remaining human steps, post #2 copy
+docs/M3_LAUNCH_PACK.md     M3 status, remaining human steps, post #3 copy
 ```
 
 ## Privacy and limits
@@ -210,38 +230,31 @@ docs/M2_LAUNCH_PACK.md     M2 status, remaining human steps, post #2 copy
 - No auth, database, cloud sync, analytics, cookies, SMS access, UPI/PSP access, real payments, or stored bank credentials.
 - The audio clip is held in memory and forwarded once to Dictate; it is not written to disk, logged, or persisted by this app. In live smoke mode only, the script writes its own synthetic TTS sample to `/tmp` so a human can listen to it.
 - The text you submit is sent to Sarvam for analysis, and the final coach line is sent for TTS when voice is configured. Nothing else leaves the browser.
-- The jar only records choices on this device. Clearing browser storage or pressing "Reset jar" removes them. This is a prototype for the Sarvam Year-End Hackathon, not financial advice.
+- The jar only records choices on this device. Clearing browser storage removes everything, including the saved language and goal; pressing "Reset jar" clears records and receipts but keeps the current goal and language. The weekly recap is generated on-device from local records. This is a prototype for the Sarvam Year-End Hackathon, not financial advice.
 - No dark patterns: no shame copy, no fake counts, no invented amounts, no fake product calls. If a live Sarvam call has not succeeded yet, the UI says the local fallback or text-only state is in use.
 
-## Verification status (26 December 2026, IST)
+## Verification status (27 December 2026, IST)
 
-**Automated checks.** `pnpm lint`, `pnpm typecheck`, `pnpm test` (6 files, 96 tests; all upstream calls mocked), and `pnpm build` pass. No app-code defect was confirmed during M2, so no app logic changed and the 96 tests from M1 remain the suite. No test or build step makes a live Sarvam call.
+**Automated checks.** `pnpm lint`, `pnpm typecheck`, `pnpm test` (8 files, 133 tests; all upstream calls mocked), and `pnpm build` pass. M3 added tests for 7-day recap windows, goal input parsing, per-language voice env precedence, native-script Marathi/Bengali coach lines, and Dictate/TTS language codes. No test or build step makes a live Sarvam call.
 
-**Live production — https://ek-pal.vercel.app:**
+**M3 live production — https://ek-pal.vercel.app (deployed 27 December 2026, just after midnight IST):**
 
-- `GET /` returns 200 over HTTPS with the expected title; `/manifest.webmanifest` and the icons return 200; an unknown path returns 404. Validation checks return typed JSON without upstream calls: empty coach input 400, a 501-character voice request 400, a PDF upload to transcribe 415.
-- **English flow in headless Chrome (390×844 viewport, Chrome fake capture device playing a macOS `say` speech fixture — a synthetic microphone, not a physical phone):** MediaRecorder recorded WebM/Opus → `POST /api/transcribe` 200 with "Swiggy Pay 480 rupees K Order." The transcript was edited in place to "Swiggy 480" → `POST /api/coach` 200, Sarvam 105B, `usedFallback: false`, confidence 0.95, kind `want`, 60-second rule → `POST /api/voice` 200, `audio/wav`, latest model tier, route `latencyMs` 3,615, `warnings: []`; the audio control became enabled and was clicked (explicit "Speaking…" playback was confirmed on the local production build, and on production in the Hindi run below). "Start the 1-minute pause" locked "Pay anyway" with the countdown; after the real 60 seconds the button read "Pay anyway" and was enabled. "Skip & save ₹480" produced a paused receipt; the jar showed ₹480 / 1 paused / 1 skipped and still did after a reload.
-- **Hindi flow:** switched to हिंदी and submitted "स्विगी पे 480 का ऑर्डर" → `POST /api/coach` 200, Devanagari coach line, `usedFallback: false`, 60-second rule. The first voice request stayed pending in headless Chrome, and the UI switched to its text-only fallback ("आवाज़ अभी नहीं आ रही…"). Resubmitting after Edit purchase → `/api/coach` 200 and `/api/voice` 200, latest tier, route `latencyMs` 3,323, `warnings: []`; clicking play showed "बोल रहे हैं…". A direct fetch of the earlier Hindi line from the same browser also returned 200 in 6.05 s (`latencyMs` 2,810). Starting and skipping produced the Hindi receipt; the jar showed ₹960 / 2 paused and still did after a reload.
-- **Dictate format checks:** the WebM check used the real `audio/webm;codecs=opus` MediaRecorder output. A fragmented AAC `.m4a` file standing in for iOS Safari's `audio/mp4` output was POSTed to production `/api/transcribe` with type `audio/mp4` → 200 in 3.10 s ("Swiggy Pay ₹480 K ORDER."). A real iPhone recording was not made.
-- **Missing amount:** `POST /api/coach` with `{"text":"Swiggy", …}` returned 422 `AMOUNT_MISSING` in 1.60 s and no guessed amount.
-- **Secret scan:** the production HTML and its static JS/CSS assets, the local `.next/static` bundle, `public/`, the tracked worktree, and full git history were scanned for the non-public values in `.env.local` and the local preview notes (API key, TTS model ID, speaker IDs, preview docs URL). Zero hits. Error-code names such as `SARVAM_NOT_CONFIGURED` appear in client code; values do not.
+- Routes: `GET /`, `/insights`, `/rules`, `/manifest.webmanifest` return 200 over HTTPS; the deployment manifest registers `/api/voice` at 120 s and `/api/coach` + `/api/transcribe` at 60 s (Node.js 26.x, `iad1`).
+- **Marathi flow (headless Chrome, 390×844; language picked on `/rules`, then example `Swiggy ₹480`):** it was ~00:30 IST, so the rule engine chose `late_night_food` (10 minutes) — correct. `POST /api/coach` 200, `usedFallback: false`, language `mr`, confidence 0.95, Devanagari line; `POST /api/voice` 200, `audio/wav`, latest tier, `latencyMs` 3,744, `warnings: []`; clicking play showed “बोलत आहे…”. Start pause showed the 09:59 countdown and kept the payment button disabled; Skip produced the Marathi receipt and the jar showed ₹480 (10% of the ₹5,000 default goal), persisted after reload.
+- **Bengali flow:** picked বাংলা on `/rules`, returned home and submitted `Swiggy 480`. `POST /api/coach` 200, `usedFallback: false`, language `bn`, kind `habit`, `late_night_food` 10-minute rule, confidence 0.95, Bengali coach line; `POST /api/voice` 200, latest tier, `latencyMs` 3,556, `warnings: []`; play showed “বলছি…”. Start pause locked payment (09:59); Skip produced the Bengali receipt; the jar showed ₹960 (19%), with records stored as `mr` and `bn`, persisted after reload.
+- **Insights and weekly recap (Bengali):** `/insights` showed saved total ₹960, 2 paused, 2 skipped, 100% skip rate, top trigger “ফুড ডেলিভারি”, and the recap “গত 7 দিন: 2 বার থেমেছেন, 2 বার ছেড়েছেন, জারে ₹960 লেখা আছে। সবচেয়ে বেশি ছাড়া: ফুড ডেলিভারি।”. **Play recap** made one `/api/voice` request: 200, `audio/wav`, latest tier, `warnings: []`, `latencyMs` 2,738, and playback showed “বলছি…”.
+- **Local production build (`pnpm start --port 3100`) in headless Chrome:** the language picker en → mr → bn updated every screen, the document language and stored state; 390 px and 320 px viewports had zero horizontal overflow on `/`, `/insights` and `/rules` (Marathi and Bengali included); goal validation rejected `50` with the translated message and saved `7500` as `goalPaise: 750000`; reset cleared records while keeping goal ₹7,500 and language `mr`; the empty insights state rendered; a seeded ledger showed the expected totals (₹2,580 saved, 4 paused, 3 skipped, 75% skip rate, top trigger, recap) in Bengali and Marathi; recap voice success, failure note and retry were verified with a mocked `/api/voice` only. Axe reported 0 violations on `/`, `/rules` and `/insights` (one manual color-contrast review remains, as before).
+- **Secret scan:** production HTML and static JS/CSS for `/`, `/insights` and `/rules` (12 assets, all 200), the local `.next/static` bundle, `public/`, the tracked worktree, and the git tree were scanned for 10 non-public values from `.env.local` and the local preview notes (API key, TTS model ID, English/Hindi/Marathi/Bengali speaker IDs, preview docs URL). Zero hits; only the public `https://docs.sarvam.ai` link matched a preview-note URL pattern in tracked docs/tests.
+- **Live call budget:** 5 live Sarvam API requests were used for M3 verification (Marathi coach + voice, Bengali coach + voice, Bengali recap voice), in addition to the 18 M2 requests on 26 December.
 
-**Additional browser checks (local production build on port 3100 and local dev server):**
+**Still not verified (human actions):** a physical phone over HTTPS with its real microphone, audible output on a phone, iOS Safari MediaRecorder, PWA "Add to Home Screen" install, and a native-speaker review of the Marathi/Bengali copy and voices. Copy, fields, and short phone test scripts are in `docs/M2_LAUNCH_PACK.md` and `docs/M3_LAUNCH_PACK.md`.
 
-- The same English and Hindi live flows passed against `pnpm start --port 3100`: English voice route `latencyMs` 2,302, Hindi voice 4,058, latest tier, `warnings: []`, jar ₹480 then ₹960 and persisted across reloads. The WebM Dictate call also passed there.
-- Permission denied: Chrome without fake-UI permission showed "Mic permission is off. No problem — type it instead."; typed text stayed in the field.
-- Manual stop, re-record, failed transcription, failed coach, failed voice: the mocked transcribe network failure showed the mic error and kept existing text; speaking again worked. A coach network failure showed "Try again", preserved the purchase text, and retry succeeded. A voice network failure showed the text-only note while the coach line and controls stayed usable.
-- 25-second auto-stop: with `/api/transcribe` mocked, recording auto-stopped at the cap and returned the mocked transcript without a tap; no live credits were spent.
-- Mocked 2-second pause: "Pay anyway" was disabled at 00:02, enabled at 00:00, opened the "Still want to?" sheet (no PSP handoff), and confirming produced a "PAID AFTER PAUSE" receipt; the jar stayed ₹0 / 1 paused / 0 skipped. "It was a need" before the timer cancelled the pause, showed "Okay, pay", and logged a paid receipt with 0 paused. These timer and sheet branches were exercised with a mocked shorter pause; the real production 60-second countdown was verified separately as described above.
+**M2 verification (26 December 2026, IST — retained):** production English and Hindi live loops; WebM/Opus MediaRecorder and iOS-style fragmented AAC `.m4a` through `/api/transcribe`; missing amount → 422; real 60-second countdown lock/unlock and jar persistence; permission denied, manual stop, 25-second auto-stop, failure/retry and mocked pay-anyway sheet checks; secret scans clean. Details and exact numbers remain in git history and `docs/M2_LAUNCH_PACK.md`.
 
-**Not yet verified (human actions):** a physical phone over HTTPS with its real microphone (including iOS Safari MediaRecorder and audible playback), PWA "Add to Home Screen" install, post #2, the feedback form, the demo video, and final submission. Copy, fields, and a short phone test script are in `docs/M2_LAUNCH_PACK.md`.
+**Leaderboard:** a live-link update was submitted 26 December at ~22:22 IST (review takes about 3 hours; no reviews 12 AM–8 AM IST); approval and any `Building` stage change were not confirmed at this handoff. A follow-up M3 update can mention the live app, four working languages and insights/rules; draft copy is in `docs/M3_LAUNCH_PACK.md`.
 
-**Leaderboard update submitted (26 December 2026, ~22:22 IST):** at the user's explicit request, the official **Update your project** form was submitted with name Dev Bulchandani, Discord `devbulchandani`, the public repo, the live link https://ek-pal.vercel.app, and Sarvam 105B + Bulbul + Dictate selected (team and demo video blank; the registered email is not repeated in the repo). The site returned HTTP 200 with *"We've got your update. Review takes about 3 hours, with no reviews from 12 AM to 8 AM IST. Once it's approved, your points will show on the leaderboard."* Approval and any stage change from Started to Building were still pending at submission time; do not assume the row changed until it is visible publicly.
+## What's next (M4 and human steps)
 
-**Voice quality observation:** the Hinglish test clip transcribed as "Swiggy Pay 480 rupees K Order." (amount and merchant intact, Hindi particles romanised differently). The transcript is editable before analysis. The varied generated coach lines are recorded in the launch pack for the product-feedback draft. Single-run measurements will vary; live calls remain manual/opt-in and never run in tests or the build.
-
-## What's next (M3 and human steps)
-
-The next build milestone is M3 (insights page, rules/settings, weekly voice recap, and additional languages only after each is verified end to end). Before that, a human should run the phone test script in `docs/M2_LAUNCH_PACK.md`, await approval of the live-link leaderboard update submitted on 26 December, and post #2. Track choice and final submission remain human decisions.
+The next build milestone is M4: the `/lab` preview-voice test harness, `docs/MODEL_FEEDBACK_DRAFT.md`, a 60–90 s demo video, and final README/submission evidence. Human steps before or alongside: run the phone script on a real device (now also checking `/insights`, `/rules`, and the Marathi/Bengali flows), await approval of the submitted leaderboard update, publish post #2/#3 and submit the post link, submit product feedback through Tally, record the demo, choose the track, and submit the final entry. Track choice and final submission remain human decisions.
 
 Built for the **Sarvam Year-End Hackathon**.

@@ -1,10 +1,10 @@
 # Day 1 launch checklist and copy
 
-This is for the human. At the user's explicit request, the agent created and pushed the public GitHub repo on 25 December 2026, ran the live smoke and app voice tests, and submitted the first project leaderboard update. On 26 December, with the user's Vercel login and explicit deployment authorization, the agent deployed the app to https://ek-pal.vercel.app and verified the live production loop in a mobile-sized headless browser with a synthetic microphone. At the user's explicit request on 26 December at ~22:22 IST, the agent also submitted a **second leaderboard update** with the live link (pending review at ~22:25 IST). The agent has **not** made a social post, added a social-post link, submitted the feedback form, or submitted the final entry.
+This is for the human. At the user's explicit request, the agent created and pushed the public GitHub repo on 25 December 2026, ran the live smoke and app voice tests, and submitted the first project leaderboard update. On 26 December, with the user's Vercel login and explicit deployment authorization, the agent deployed the app to https://ek-pal.vercel.app and verified the live production loop in a mobile-sized headless browser with a synthetic microphone. At the user's explicit request on 26 December at ~22:22 IST, the agent also submitted a **second leaderboard update** with the live link (pending review at ~22:25 IST). On 27 December after midnight IST the agent implemented, tested and deployed **M3** (insights, rules/settings, weekly voice recap, Marathi + Bengali) and verified the new pages and both new language flows live in the same headless browser. The agent has **not** made a social post, added a social-post link, submitted the feedback form, or submitted the final entry.
 
-## Current status — updated 26 December 2026, ~22:25 IST
+## Current status — updated 27 December 2026, ~00:45 IST
 
-- [x] Server secrets are configured in the ignored `.env.local`: API key, preview TTS model, default voice, and a verified Hindi voice.
+- [x] Server secrets are configured in the ignored `.env.local`: API key, preview TTS model, English default voice, and verified Hindi, Marathi and Bengali voices. Production env also has per-language speaker values for all four languages.
 - [x] `pnpm smoke` passed once with no retries: Sarvam 105B chat (456 ms), Sarvam's latest TTS model (1,534 ms), Dictate (771 ms). No warnings or fallbacks surfaced.
 - [x] The real browser flow loaded a spoken coach through `/api/voice` and played a valid 14.72 s WAV. The Hindi voice returned a valid 10.24 s WAV. Audio playback is verified in Chromium; a human should still listen for pronunciation and tone before recording the demo.
 - [x] Public repository: https://github.com/devbulchandani/ek-pal
@@ -13,9 +13,12 @@ This is for the human. At the user's explicit request, the agent created and pus
 - [x] **Production verified (headless Chrome on this Mac, synthetic mic, not a phone):** English and Hindi live loops; WebM/Opus MediaRecorder clip and iOS-style fragmented AAC `.m4a` (`audio/mp4`) through `/api/transcribe`; `/api/coach` 200 with `usedFallback: false` in both languages; `/api/voice` 200 with latest tier and `warnings: []`; real 60 s countdown lock/unlock, Skip receipts, jar ₹480 → ₹960 persisted across reloads; missing amount → 422 `AMOUNT_MISSING`; production static assets and local bundle/tree/history scanned, zero non-public value hits. One Hindi voice fetch stalled in the headless browser and showed the intended text-only fallback; a direct retry and resubmission succeeded. Full numbers are in the README **Verification status** section and `docs/M2_LAUNCH_PACK.md`.
 - [x] **Second leaderboard update submitted** through the official **Update your project** form on 26 December 2026 at ~22:22 IST, at the user's explicit request: name Dev Bulchandani, Discord `devbulchandani`, public repo, live link https://ek-pal.vercel.app, products **Sarvam 105B + Bulbul + Dictate** (team and demo video blank; registered email not recorded in the repo). The site endpoint returned HTTP 200 with `ok: true` and confirmed review takes about 3 hours (no reviews 12 AM–8 AM IST). **Approval and any stage change from Started to Building were pending** at submission time.
 - [x] **Post #2 copy and the real-phone test script are ready** in `docs/M2_LAUNCH_PACK.md` (sections 4–5). The agent did not post or submit them.
-- [ ] Real physical-phone test over HTTPS (real microphone, audible playback, iOS Safari if available, PWA Add to Home Screen) — **pending**. Script: `docs/M2_LAUNCH_PACK.md` section 5.
+- [x] **M3 deployed (27 December, just after midnight IST):** https://ek-pal.vercel.app now has `/insights` (saved total, goal progress, paused/skipped counts, skip rate, top trigger, weekly recap + Play recap voice), `/rules` (default rules, editable savings goal, four-language picker, AI-voice notice, reset that keeps goal + language), bottom navigation, and Marathi + Bengali alongside English + Hindi. 133 tests in 8 files, lint, typecheck and build pass.
+- [x] **M3 production verified (headless Chrome on this Mac, 390×844):** Marathi and Bengali live `/api/coach` (105B, `usedFallback: false`) + `/api/voice` (latest tier, `warnings: []`, 3,744 ms / 3,556 ms) with playback, pause lock, receipts and jar ₹480 → ₹960 persisting across reloads; Bengali Insights + live **Play recap** voice (200, `warnings: []`, 2,738 ms); local build checks for 320/390 px overflow, goal validation/save, reset preserving goal+language, mocked recap error/retry, and axe 0 violations on `/`, `/rules`, `/insights`. Secret scans clean for 10 non-public values. Details: README verification and `docs/M3_LAUNCH_PACK.md`. 5 live API calls used for M3.
+- [x] **Post #3 drafts and the M3 phone addendum are ready** in `docs/M3_LAUNCH_PACK.md` (sections 5–6). The agent did not post them.
+- [ ] Real physical-phone test over HTTPS (real microphone, audible playback, iOS Safari if available, PWA Add to Home Screen, plus the M3 addendum: insights/recap, goal/language switches, Marathi + Bengali flows) — **pending**. Scripts: `docs/M2_LAUNCH_PACK.md` section 5 and `docs/M3_LAUNCH_PACK.md` section 6.
 - [ ] Check the leaderboard row after the submitted live-link update is reviewed; confirm whether the live link appears and whether the stage moves from Started to Building. See `docs/M2_LAUNCH_PACK.md` section 3.
-- [ ] Post #1 or #2 (choose one appropriate to the current state; copy in section 6 and `docs/M2_LAUNCH_PACK.md` section 4), then submit the published post link through **Add a social post**.
+- [ ] Post #2 or #3 (copy in `docs/M2_LAUNCH_PACK.md` section 4 and `docs/M3_LAUNCH_PACK.md` section 5 — use what is accurate when posting), then submit the published post link through **Add a social post**.
 - [ ] Product feedback form, demo video, track choice, and final submission — later milestones; not started or not submitted by the agent.
 
 ## 1. Optional local confidence check
@@ -92,7 +95,7 @@ If you want to recognise the person who tested the preview voice, keep that note
 
 ## 6. First post (human) — choose one, not both
 
-This was the Day 1 draft. If it is now 26 December or later, prefer **post #2** in `docs/M2_LAUNCH_PACK.md` section 4, which includes the live link, instead of stale "coming soon" copy. Keep the exact handles and hashtag.
+This was the Day 1 draft. If it is now 26 December or later, prefer **post #2** in `docs/M2_LAUNCH_PACK.md` section 4 or **post #3** in `docs/M3_LAUNCH_PACK.md` section 5, which include the live link, instead of stale "coming soon" copy. Keep the exact handles and hashtag.
 
 **X / Twitter (279 characters):**
 
@@ -128,5 +131,5 @@ Public wording for voice is exactly **Sarvam's latest TTS model**. Never name th
 ## 8. After M0 + M1 + M2 (what comes next)
 
 - Human: run the real-phone script in `docs/M2_LAUNCH_PACK.md` section 5, check the row after the submitted live-link leaderboard update is approved, publish post #2 and submit its link, then listen to the English and Hindi coach audio before recording the demo.
-- Agent/human for M3: insights page, rules/settings, weekly voice recap, and only verified additional languages — see `AGENTS.md`. Do not describe the app as phone-tested until a real device pass is done.
+- Agent/human for M4: `/lab` preview-voice harness, `docs/MODEL_FEEDBACK_DRAFT.md`, demo video, and final submission evidence — see `AGENTS.md`. For the M3 additions and new-language phone checks, use `docs/M3_LAUNCH_PACK.md`. Do not describe the app as phone-tested until a real device pass is done.
 - Before final submission, re-check the official hackathon page/FAQ and Discord; the feedback form, track choice, demo video, and final entry remain human-submitted.
