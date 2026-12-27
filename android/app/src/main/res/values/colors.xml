@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#F7F1E5</color>
+    <color name="paper_light">#FFFBF2</color>
+    <color name="ink">#1B1B45</color>
+    <color name="ink_soft">#4B4B6B</color>
+    <color name="ink_muted">#66657F</color>
+    <color name="marigold">#F2A33A</color>
+    <color name="leaf">#2D7A5B</color>
+    <color name="rose">#F4D6CB</color>
+    <color name="brick">#9B4A37</color>
+    <color name="divider">#E6DAC4</color>
+    <color name="ic_launcher_background">#F2A33A</color>
+</resources>

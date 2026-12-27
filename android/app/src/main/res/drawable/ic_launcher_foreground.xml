@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Warm paper disc on the marigold adaptive-icon background. -->
+    <path
+        android:fillColor="#F7F1E5"
+        android:pathData="M54,25a29,29 0,1 0,0 58a29,29 0,1 0,0 -58z" />
+    <!-- Pause mark in ink indigo. -->
+    <path
+        android:pathData="M45,40 L45,68"
+        android:strokeColor="#1B1B45"
+        android:strokeWidth="8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M63,40 L63,68"
+        android:strokeColor="#1B1B45"
+        android:strokeWidth="8"
+        android:strokeLineCap="round" />
+</vector>

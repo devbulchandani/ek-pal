@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Loads the existing Ek Pal PWA inside the user-invoked pause panel. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Special access: the user grants this in Settings. Never requested at runtime. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- User-started foreground service that owns the bubble and panel. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Android 13+: optional runtime permission for the ongoing status notification. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- No RECORD_AUDIO, no AccessibilityService, no NotificationListenerService,
+         no contacts, location, camera or package visibility permissions. -->
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.EkPalCompanion"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".EkPalOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <!-- Required on Android 14+ for the specialUse foreground service type. -->
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-invoked Ek Pal pause bubble and compact pause panel displayed over other apps until the user stops them. No background data processing, screen reading or app monitoring." />
+        </service>
+
+    </application>
+
+</manifest>

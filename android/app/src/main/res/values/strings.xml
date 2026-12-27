@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ek Pal Companion</string>
+    <string name="notification_channel_name">Pause bubble status</string>
+    <string name="notification_channel_description">Shows while the Ek Pal pause bubble is on screen. No sounds or vibration.</string>
+    <string name="notification_title">Ek Pal pause bubble is on</string>
+    <string name="notification_text">Tap the bubble to open or hide your pause panel.</string>
+    <string name="stop_action">Stop</string>
+</resources>
