@@ -249,6 +249,58 @@ const en = {
   settingsResetBody:
     "Clears the local jar and pause receipts on this device. Your language and goal stay.",
   resetDone: "Jar cleared. Fresh start.",
+
+  habitsHeading: "Habits & memory",
+  habitsSubline:
+    "Built only from what you log here and what you pause on in Ek Pal. This stays on your device.",
+  habitsWeekLabel: "Optional spends, last 7 days",
+  habitsWeekDetail: "Optional pauses: {count} · {kept} kept · {paid} paid",
+  habitsWeekEmpty: "No optional pauses on record this week.",
+  habitsTopCategory: "Biggest trigger: {category} ({count}×).",
+  habitsRepeatLine:
+    "You paused on {merchant} up to {count} times in one day this week.",
+  habitsSavedLine:
+    "You kept {amount} by skipping optional pauses this week.",
+  suggestionsHeading: "Other options",
+  suggestionsHint:
+    "A few things to consider before you pay. You can still choose.",
+  suggestionRepeatTitle: "That's pause #{count} at {merchant} today.",
+  suggestionRepeatBody:
+    "You've come back to the same place today. A pause or something simple at home is another option.",
+  suggestionAlreadyOrderedTitle: "Optional spends logged today: {count}.",
+  suggestionAlreadyOrderedBody:
+    "If this is another order, want to keep today to one? A pause is still here.",
+  suggestionGroceriesTitle: "You noted groceries at home today.",
+  suggestionGroceriesBody:
+    "A quick vegetable khichdi or roti with sautéed veggies could be an easy alternative.",
+  suggestionGoalTitle: "This is about {percent}% of your {goal} goal.",
+  suggestionGoalBody:
+    "Still your choice. Here's what it means for your goal.",
+  suggestionsCheckinLabel: "Remember today:",
+  suggestionsMemoryHint:
+    "Bought vegetables or cooked today? Tell Ek Pal and it will remember on this device.",
+  memoryGroceries: "Bought vegetables/groceries",
+  memoryHomeCooked: "Cooked at home",
+  memoryOrderedOut: "Ordered out",
+  memorySkippedDelivery: "Skipped delivery",
+  memoryNoteKind: "Note",
+  memorySaved: "Noted for today.",
+  memoryCheckinHeading: "Today's check-in",
+  memoryCheckinHint:
+    "Tap what's true today. Ek Pal will remember it on this device.",
+  memoryAddNoteLabel: "Or add a note",
+  memoryAddNotePlaceholder: "e.g. paneer and rotis at home",
+  memoryAddNoteButton: "Remember",
+  memoryRememberedHeading: "What Ek Pal remembers",
+  memoryRememberedEmpty: "Nothing remembered yet. Add a check-in above.",
+  memoryForget: "Forget",
+  memoryForgetAria: "Forget memory: {label}",
+  memoryClearAll: "Forget all memory",
+  memoryClearConfirm:
+    "Forget all remembered check-ins on this device? Your pause history and jar are not affected.",
+  memoryCleared: "Memory cleared.",
+  memoryStayNote:
+    "Check-ins stay here until you forget them or clear this browser. Reset jar clears pause history separately.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -483,6 +535,58 @@ const hi: Record<TranslationKey, string> = {
   settingsResetBody:
     "इस डिवाइस का स्थानीय जार और पल की रसीदें मिटा देता है। आपकी भाषा और लक्ष्य बने रहते हैं।",
   resetDone: "जार खाली। नई शुरुआत।",
+
+  habitsHeading: "आदतें और यादें",
+  habitsSubline:
+    "सिर्फ़ इससे बनता है जो आप यहाँ दर्ज करते हैं और Ek Pal में जिस पर आप रुकते हैं। यह आपके डिवाइस पर ही रहता है।",
+  habitsWeekLabel: "पिछले 7 दिनों के वैकल्पिक खर्च",
+  habitsWeekDetail: "वैकल्पिक पल: {count} · {kept} बचाए · {paid} चुकाए",
+  habitsWeekEmpty: "इस हफ़्ते अभी कोई वैकल्पिक पल दर्ज नहीं है।",
+  habitsTopCategory: "सबसे बड़ा कारण: {category} ({count} बार रुके)।",
+  habitsRepeatLine:
+    "इस हफ़्ते एक ही दिन {merchant} पर आप {count} बार तक रुके।",
+  habitsSavedLine:
+    "इस हफ़्ते वैकल्पिक पल छोड़कर आपने {amount} बचाए।",
+  suggestionsHeading: "दूसरे विकल्प",
+  suggestionsHint:
+    "भुगतान से पहले सोचने के लिए कुछ बातें। चुनाव आपका ही है।",
+  suggestionRepeatTitle: "आज {merchant} पर यह आपका पल #{count} है।",
+  suggestionRepeatBody:
+    "आज आप उसी जगह पर दोबारा आए हैं। एक पल रुकना या घर पर कुछ आसान बनाना भी एक विकल्प है।",
+  suggestionAlreadyOrderedTitle: "आज दर्ज वैकल्पिक खर्च: {count}।",
+  suggestionAlreadyOrderedBody:
+    "अगर यह एक और ऑर्डर है, तो क्या आज इसे एक ही तक रखना चाहेंगे? पल रुकना अभी भी मौजूद है।",
+  suggestionGroceriesTitle: "आपने आज घर पर सब्ज़ियाँ होने की बात दर्ज की है।",
+  suggestionGroceriesBody:
+    "झटपट सब्ज़ी खिचड़ी या सब्ज़ी के साथ रोटी एक आसान विकल्प हो सकती है।",
+  suggestionGoalTitle: "यह आपके {goal} लक्ष्य का लगभग {percent}% है।",
+  suggestionGoalBody:
+    "फ़ैसला फिर भी आपका है। यहाँ देखिए इसका आपके लक्ष्य पर क्या मतलब है।",
+  suggestionsCheckinLabel: "आज की बात याद रखें:",
+  suggestionsMemoryHint:
+    "आज सब्ज़ियाँ खरीदीं या घर पर खाना बनाया? Ek Pal को बताइए, वह इस डिवाइस पर याद रखेगा।",
+  memoryGroceries: "सब्ज़ियाँ/किराना खरीदा",
+  memoryHomeCooked: "घर पर खाना बनाया",
+  memoryOrderedOut: "बाहर से ऑर्डर किया",
+  memorySkippedDelivery: "डिलीवरी छोड़ी",
+  memoryNoteKind: "नोट",
+  memorySaved: "आज के लिए याद रखा।",
+  memoryCheckinHeading: "आज का चेक-इन",
+  memoryCheckinHint:
+    "आज जो सच है उसे टैप कीजिए। Ek Pal इसे इस डिवाइस पर याद रखेगा।",
+  memoryAddNoteLabel: "या एक नोट जोड़िए",
+  memoryAddNotePlaceholder: "जैसे घर पर पनीर और रोटियाँ हैं",
+  memoryAddNoteButton: "याद रखो",
+  memoryRememberedHeading: "Ek Pal को क्या याद है",
+  memoryRememberedEmpty: "अभी कुछ याद नहीं है। ऊपर चेक-इन जोड़िए।",
+  memoryForget: "भुला दो",
+  memoryForgetAria: "यह याद भुला दो: {label}",
+  memoryClearAll: "सारी यादें भुला दो",
+  memoryClearConfirm:
+    "इस डिवाइस की सारी याद रखी चेक-इन भुला दें? आपका पल इतिहास और जार नहीं बदलेंगे।",
+  memoryCleared: "यादें मिट गईं।",
+  memoryStayNote:
+    "चेक-इन तब तक रहते हैं जब तक आप उन्हें भूलें या ब्राउज़र साफ़ करें। जार रीसेट से पल इतिहास अलग से साफ़ होता है।",
 };
 
 const mr: Record<TranslationKey, string> = {
@@ -716,6 +820,58 @@ const mr: Record<TranslationKey, string> = {
   settingsResetBody:
     "या डिव्हाइसवरचा स्थानिक जार आणि पलांच्या पावत्या मिटवतो. तुमची भाषा आणि लक्ष्य कायम राहतात.",
   resetDone: "जार रिकामा. नवी सुरुवात.",
+
+  habitsHeading: "सवयी आणि आठवणी",
+  habitsSubline:
+    "तुम्ही येथे नोंदवलेल्या आणि Ek Pal मध्ये ज्यावर थांबता त्यावरूनच तयार होते. हे तुमच्या डिव्हाइसवरच राहते.",
+  habitsWeekLabel: "गेल्या 7 दिवसांतील ऐच्छिक खर्च",
+  habitsWeekDetail: "ऐच्छिक पल: {count} · {kept} वाचले · {paid} दिले",
+  habitsWeekEmpty: "या आठवड्यात अजून ऐच्छिक पल नोंदलेले नाहीत.",
+  habitsTopCategory: "सर्वांत मोठे कारण: {category} ({count} वेळा थांबले).",
+  habitsRepeatLine:
+    "या आठवड्यात एकाच दिवशी तुम्ही {merchant} वर {count} वेळांपर्यंत थांबले.",
+  habitsSavedLine:
+    "या आठवड्यात ऐच्छिक पल सोडून तुम्ही {amount} वाचवले.",
+  suggestionsHeading: "इतर पर्याय",
+  suggestionsHint:
+    "पैसे देण्यापूर्वी विचार करण्यासाठी काही गोष्टी. निवड तुमचीच आहे.",
+  suggestionRepeatTitle: "आज {merchant} वर हा तुमचा पल #{count} आहे.",
+  suggestionRepeatBody:
+    "आज तुम्ही पुन्हा त्याच ठिकाणी आले आहात. थोडा पल थांबणे किंवा घरी साधे काही बनवणे हाही एक पर्याय आहे.",
+  suggestionAlreadyOrderedTitle: "आज नोंदवलेले ऐच्छिक खर्च: {count}.",
+  suggestionAlreadyOrderedBody:
+    "हा आणखी एक ऑर्डर असेल, तर आज एकावर थांबायचे का? पल थांबण्याचा पर्याय अजूनही आहे.",
+  suggestionGroceriesTitle: "आज घरी भाज्या असल्याचे तुम्ही नोंदवले आहे.",
+  suggestionGroceriesBody:
+    "पटकन भाजी खिचडी किंवा भाजीबरोबर चपाती हा एक सोपा पर्याय ठरू शकतो.",
+  suggestionGoalTitle: "हे तुमच्या {goal} ध्येयाच्या सुमारे {percent}% आहे.",
+  suggestionGoalBody:
+    "निर्णय तुमचाच आहे. तुमच्या ध्येयावर याचा काय अर्थ होतो ते पाहा.",
+  suggestionsCheckinLabel: "आजचे लक्षात ठेवा:",
+  suggestionsMemoryHint:
+    "आज भाज्या विकत घेतल्या किंवा घरी स्वयंपाक केला? Ek Pal ला सांगा, ते या डिव्हाइसवर लक्षात ठेवेल.",
+  memoryGroceries: "भाज्या/किराणा विकत घेतला",
+  memoryHomeCooked: "घरी स्वयंपाक केला",
+  memoryOrderedOut: "बाहेरून ऑर्डर केली",
+  memorySkippedDelivery: "डिलिव्हरी सोडली",
+  memoryNoteKind: "टिप",
+  memorySaved: "आजसाठी लक्षात ठेवले.",
+  memoryCheckinHeading: "आजचा चेक-इन",
+  memoryCheckinHint:
+    "आज खरे असेल ते टॅप करा. Ek Pal ते या डिव्हाइसवर लक्षात ठेवेल.",
+  memoryAddNoteLabel: "किंवा एक टिप जोडा",
+  memoryAddNotePlaceholder: "उदा. घरी पनीर आणि चपात्या आहेत",
+  memoryAddNoteButton: "लक्षात ठेवा",
+  memoryRememberedHeading: "Ek Pal ला काय आठवते",
+  memoryRememberedEmpty: "अजून काहीही आठवत नाही. वर चेक-इन जोडा.",
+  memoryForget: "विसरा",
+  memoryForgetAria: "ही आठवण विसरा: {label}",
+  memoryClearAll: "सर्व आठवणी विसरा",
+  memoryClearConfirm:
+    "या डिव्हाइसवरील सर्व आठवणी विसरायच्या? तुमचा पल इतिहास आणि जार बदलणार नाहीत.",
+  memoryCleared: "आठवणी मिटल्या.",
+  memoryStayNote:
+    "तुम्ही विसरा किंवा ब्राउझर साफ करेपर्यंत चेक-इन इथे राहतात. जार रीसेटने पल इतिहास वेगळा साफ होतो.",
 };
 
 const bn: Record<TranslationKey, string> = {
@@ -944,6 +1100,58 @@ const bn: Record<TranslationKey, string> = {
   settingsResetBody:
     "এই ডিভাইসের লোকাল জার ও বিরতির রসিদ মুছে দেয়। আপনার ভাষা ও লক্ষ্য থেকে যায়।",
   resetDone: "জার খালি। নতুন শুরু।",
+
+  habitsHeading: "অভ্যাস ও স্মৃতি",
+  habitsSubline:
+    "আপনি এখানে যা লিখবেন আর Ek Pal-এ যেখানে থামবেন, শুধু তা থেকেই তৈরি। এটা আপনার ডিভাইসেই থাকে।",
+  habitsWeekLabel: "গত ৭ দিনের ঐচ্ছিক খরচ",
+  habitsWeekDetail: "ঐচ্ছিক বিরতি: {count} · {kept} রাখা · {paid} দেওয়া",
+  habitsWeekEmpty: "এই সপ্তাহে এখনো কোনো ঐচ্ছিক বিরতি নেই।",
+  habitsTopCategory: "সবচেয়ে বড় কারণ: {category} ({count} বার থেমেছেন)।",
+  habitsRepeatLine:
+    "এই সপ্তাহে একই দিনে আপনি {merchant}-এ {count} বার পর্যন্ত থেমেছেন।",
+  habitsSavedLine:
+    "এই সপ্তাহে ঐচ্ছিক বিরতি ছেড়ে আপনি {amount} রেখেছেন।",
+  suggestionsHeading: "অন্য বিকল্প",
+  suggestionsHint:
+    "পেমেন্টের আগে ভাবার মতো কিছু। বেছে নেওয়ার স্বাধীনতা আপনারই।",
+  suggestionRepeatTitle: "আজ {merchant}-এ এটা আপনার বিরতি #{count}।",
+  suggestionRepeatBody:
+    "আজ আপনি আবার একই জায়গায় ফিরেছেন। একটু থামা বা ঘরে সহজ কিছু বানানোও একটা বিকল্প।",
+  suggestionAlreadyOrderedTitle: "আজ লিখিত ঐচ্ছিক খরচ: {count}।",
+  suggestionAlreadyOrderedBody:
+    "এটা আরেকটা অর্ডার হলে, আজ একটাতেই থামবেন? থামার বিকল্প এখনো আছে।",
+  suggestionGroceriesTitle: "আজ ঘরে সবজি আছে বলে লিখেছেন।",
+  suggestionGroceriesBody:
+    "তাড়াতাড়ি সবজি খিচুড়ি বা সবজির সঙ্গে রুটি একটা সহজ বিকল্প হতে পারে।",
+  suggestionGoalTitle: "এটা আপনার {goal} লক্ষ্যের প্রায় {percent}%।",
+  suggestionGoalBody:
+    "সিদ্ধান্ত তবু আপনারই। আপনার লক্ষ্যে এর অর্থ কী, দেখে নিন।",
+  suggestionsCheckinLabel: "আজকের কথা মনে রাখুন:",
+  suggestionsMemoryHint:
+    "আজ সবজি কিনেছেন বা ঘরে রান্না করেছেন? Ek Pal-কে বলুন, এটা এই ডিভাইসে মনে রাখবে।",
+  memoryGroceries: "সবজি/মুদি কিনেছি",
+  memoryHomeCooked: "ঘরে রান্না করেছি",
+  memoryOrderedOut: "বাইরে থেকে অর্ডার করেছি",
+  memorySkippedDelivery: "ডেলিভারি ছেড়েছি",
+  memoryNoteKind: "নোট",
+  memorySaved: "আজকের জন্য মনে রাখা হয়েছে।",
+  memoryCheckinHeading: "আজকের চেক-ইন",
+  memoryCheckinHint:
+    "আজ যা সত্য তা ট্যাপ করুন। Ek Pal এটা এই ডিভাইসে মনে রাখবে।",
+  memoryAddNoteLabel: "বা একটা নোট যোগ করুন",
+  memoryAddNotePlaceholder: "যেমন ঘরে পনির আর রুটি আছে",
+  memoryAddNoteButton: "মনে রাখুন",
+  memoryRememberedHeading: "Ek Pal কী মনে রেখেছে",
+  memoryRememberedEmpty: "এখনো কিছু মনে নেই। উপরে চেক-ইন যোগ করুন।",
+  memoryForget: "ভুলে যান",
+  memoryForgetAria: "এই স্মৃতি ভুলে যান: {label}",
+  memoryClearAll: "সব স্মৃতি ভুলে যান",
+  memoryClearConfirm:
+    "এই ডিভাইসের সব স্মৃতি ভুলে যাবেন? আপনার বিরতির ইতিহাস ও জার বদলাবে না।",
+  memoryCleared: "স্মৃতি মুছে গেছে।",
+  memoryStayNote:
+    "আপনি না ভোলা পর্যন্ত বা ব্রাউজার পরিষ্কার না করা পর্যন্ত চেক-ইন এখানে থাকে। জার রিসেট আলাদাভাবে বিরতির ইতিহাস মুছে দেয়।",
 };
 
 const dictionaries: Record<Language, Record<TranslationKey, string>> = {

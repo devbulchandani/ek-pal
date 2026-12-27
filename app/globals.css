@@ -1554,6 +1554,442 @@
     cursor: pointer;
   }
 
+  /* — v2 habit memory, check-ins and coach options — */
+  .memory-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+  }
+
+  .memory-chip {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.35rem;
+    border: 2px solid var(--c-ink);
+    border-radius: 999px;
+    background: var(--c-cream);
+    padding: 0.38rem 0.7rem;
+    color: var(--c-ink);
+    font-family: var(--font-body-stack);
+    font-size: 0.77rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: left;
+    box-shadow: 2px 2px 0 rgba(27, 27, 69, 0.14);
+    transition:
+      background-color 160ms ease,
+      transform 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out);
+  }
+
+  .memory-chip:hover:not(:disabled) {
+    background: var(--c-marigold-soft);
+  }
+
+  .memory-chip:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+
+  .memory-chip.is-logged {
+    border-color: rgba(36, 101, 75, 0.4);
+    background: var(--c-leaf-soft);
+    color: var(--c-leaf-ink);
+    box-shadow: none;
+    cursor: default;
+  }
+
+  .memory-chip:disabled:not(.is-logged) {
+    opacity: 0.55;
+  }
+
+  .memory-chip svg {
+    flex-shrink: 0;
+  }
+
+  .coach-options {
+    margin-top: 1rem;
+    border: 1.5px dashed rgba(27, 27, 69, 0.28);
+    border-radius: 16px;
+    background: rgba(255, 251, 242, 0.78);
+    padding: 0.85rem 0.85rem 0.75rem;
+  }
+
+  .coach-options-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--c-ink);
+    font-family: var(--font-body-stack);
+    font-size: 0.85rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .coach-options-title svg {
+    flex-shrink: 0;
+    color: var(--c-marigold-deep);
+  }
+
+  .coach-options-hint {
+    margin-top: 0.25rem;
+    color: var(--c-ink-soft);
+    font-size: 0.74rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .coach-option-list {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.55rem;
+  }
+
+  .coach-option {
+    border: 2px solid var(--c-ink);
+    border-radius: 12px;
+    background: var(--c-cream);
+    padding: 0.6rem 0.65rem;
+    box-shadow: 2px 2px 0 rgba(27, 27, 69, 0.12);
+  }
+
+  .coach-option-title {
+    color: var(--c-ink);
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  .coach-option-body {
+    margin-top: 0.2rem;
+    color: var(--c-ink-soft);
+    font-size: 0.77rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .coach-options-checkin {
+    margin-top: 0.75rem;
+    border-top: 1.5px dashed rgba(27, 27, 69, 0.18);
+    padding-top: 0.65rem;
+  }
+
+  .coach-options-memory-label {
+    color: var(--c-ink);
+    font-size: 0.76rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .coach-options-memory-hint {
+    margin-top: 0.35rem;
+    color: var(--c-ink-soft);
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .habit-card {
+    padding: 1.15rem 1.1rem;
+  }
+
+  .habit-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .habit-icon {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--c-ink);
+    border-radius: 12px;
+    background: var(--c-marigold-soft);
+    color: var(--c-ink);
+  }
+
+  .habit-sub {
+    margin-top: 0.25rem;
+    color: var(--c-ink-soft);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.55;
+  }
+
+  .habit-week {
+    margin-top: 1rem;
+    border-top: 1.5px dashed rgba(27, 27, 69, 0.2);
+    padding-top: 0.85rem;
+  }
+
+  .habit-total {
+    margin-top: 0.25rem;
+    color: var(--c-ink);
+    font-family: var(--font-display-stack);
+    font-size: 2.05rem;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .habit-detail {
+    margin-top: 0.25rem;
+    color: var(--c-ink-soft);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .habit-line {
+    margin-top: 0.5rem;
+    color: var(--c-ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .habit-positive {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    color: var(--c-leaf-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .habit-positive svg {
+    flex-shrink: 0;
+    margin-top: 0.13rem;
+  }
+
+  .habit-empty {
+    color: var(--c-ink-soft);
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.55;
+  }
+
+  .habit-foryou {
+    margin-top: 0.9rem;
+    border-top: 1.5px dashed rgba(27, 27, 69, 0.2);
+    padding-top: 0.8rem;
+  }
+
+  .habit-subhead {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--c-ink);
+    font-family: var(--font-body-stack);
+    font-size: 0.84rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .habit-subhead svg {
+    flex-shrink: 0;
+    color: var(--c-marigold-deep);
+  }
+
+  .habit-tip {
+    margin-top: 0.5rem;
+    border: 2px solid var(--c-ink);
+    border-radius: 12px;
+    background: var(--c-cream);
+    padding: 0.6rem 0.65rem;
+    box-shadow: 2px 2px 0 rgba(27, 27, 69, 0.12);
+  }
+
+  .habit-tip-title {
+    color: var(--c-ink);
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  .habit-tip-body {
+    margin-top: 0.18rem;
+    color: var(--c-ink-soft);
+    font-size: 0.77rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .habit-checkin {
+    margin-top: 0.95rem;
+    border-top: 1.5px dashed rgba(27, 27, 69, 0.2);
+    padding-top: 0.85rem;
+  }
+
+  .habit-small {
+    color: var(--c-ink-soft);
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1.55;
+  }
+
+  .habit-note-form {
+    margin-top: 0.75rem;
+  }
+
+  .habit-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--c-ink);
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+
+  .habit-note-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.45rem;
+  }
+
+  .habit-note-input {
+    flex: 1 1 11rem;
+    width: auto;
+    min-width: 0;
+    min-height: 2.85rem;
+    border-radius: 12px;
+    padding: 0.55rem 0.7rem;
+    box-shadow: none;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .habit-note-btn {
+    flex: 0 0 auto;
+    min-height: 2.85rem;
+    border: 2px solid var(--c-ink);
+    border-radius: 12px;
+    background: var(--c-cream);
+    padding: 0.45rem 0.8rem;
+    box-shadow: 2px 2px 0 rgba(27, 27, 69, 0.16);
+    font-size: 0.8rem;
+  }
+
+  .habit-status {
+    min-height: 1.2rem;
+    margin-top: 0.45rem;
+    color: var(--c-leaf-ink);
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .habit-remembered {
+    margin-top: 0.85rem;
+    border-top: 1.5px dashed rgba(27, 27, 69, 0.2);
+    padding-top: 0.85rem;
+  }
+
+  .habit-remembered-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .habit-clear-btn {
+    min-height: 2.5rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    padding: 0.15rem 0.2rem;
+    color: var(--c-ink-soft);
+    font-size: 0.73rem;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .habit-clear-btn:hover {
+    color: var(--c-ink);
+  }
+
+  .habit-list {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+  }
+
+  .habit-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.55rem;
+    border: 1.5px solid rgba(27, 27, 69, 0.2);
+    border-radius: 12px;
+    background: #fffdf8;
+    padding: 0.45rem 0.55rem 0.45rem 0.7rem;
+  }
+
+  .habit-item-text {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 10rem;
+  }
+
+  .habit-item-label {
+    color: var(--c-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .habit-item-when {
+    color: var(--c-ink-soft);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .habit-forget-btn {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 0.25rem;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    padding: 0.2rem 0.35rem;
+    color: var(--c-ink-soft);
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .habit-forget-btn:hover {
+    background: rgba(27, 27, 69, 0.06);
+    color: var(--c-ink);
+  }
+
+  .habit-stay {
+    margin-top: 0.65rem;
+  }
+
+  @media (min-width: 640px) {
+    .habit-card {
+      padding: 1.4rem 1.45rem;
+    }
+
+    .coach-options {
+      padding: 1rem 1rem 0.9rem;
+    }
+  }
+
   /* — voice lab (beta evidence harness) — */
   .lab-back {
     display: inline-flex;

@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import {
   Check,
   CircleCheck,
   HandCoins,
   Info,
+  Lightbulb,
   Lock,
   MessageCircle,
   Pencil,
@@ -13,6 +15,8 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { MemoryCheckin } from "@/components/memory-checkin";
+import type { PurchaseSuggestion } from "@/lib/habits";
 import {
   formatClock,
   formatINR,
@@ -21,6 +25,7 @@ import {
   ruleLabelFor,
   translate,
 } from "@/lib/i18n";
+import type { MemoryKind } from "@/lib/memory";
 import type { CoachResult, Language } from "@/lib/types";
 
 export type AudioStatus = "idle" | "loading" | "ready" | "error";
@@ -42,6 +47,9 @@ interface CoachCardProps {
   onOverrideNeed: () => void;
   onPayAnyway: () => void;
   onEdit: () => void;
+  suggestions: readonly PurchaseSuggestion[];
+  onRemember: (kind: MemoryKind) => void;
+  rememberedKinds: readonly MemoryKind[];
 }
 
 const TIMER_RADIUS = 67;
@@ -140,6 +148,90 @@ function AudioControl({
   );
 }
 
+function OtherOptionsPanel({
+  language,
+  suggestions,
+  onRemember,
+  rememberedKinds,
+}: {
+  language: Language;
+  suggestions: readonly PurchaseSuggestion[];
+  onRemember: (kind: MemoryKind) => void;
+  rememberedKinds: readonly MemoryKind[];
+}) {
+  const [rememberedKind, setRememberedKind] = useState<MemoryKind | null>(
+    null,
+  );
+
+  return (
+    <div className="coach-options">
+      <h3 className="coach-options-title">
+        <Lightbulb size={16} strokeWidth={2.3} aria-hidden="true" />
+        <span>{translate(language, "suggestionsHeading")}</span>
+      </h3>
+      {suggestions.length > 0 ? (
+        <>
+          <p className="coach-options-hint">
+            {translate(language, "suggestionsHint")}
+          </p>
+          <ul className="coach-option-list">
+            {suggestions.map((suggestion) => {
+              let title = "";
+              let body = "";
+              if (suggestion.code === "repeatMerchant") {
+                title = translate(language, "suggestionRepeatTitle", {
+                  count: suggestion.count,
+                  merchant: suggestion.merchant,
+                });
+                body = translate(language, "suggestionRepeatBody");
+              } else if (suggestion.code === "alreadyOrdered") {
+                title = translate(language, "suggestionAlreadyOrderedTitle", {
+                  count: suggestion.count,
+                });
+                body = translate(language, "suggestionAlreadyOrderedBody");
+              } else if (suggestion.code === "groceriesMeal") {
+                title = translate(language, "suggestionGroceriesTitle");
+                body = translate(language, "suggestionGroceriesBody");
+              } else {
+                title = translate(language, "suggestionGoalTitle", {
+                  percent: suggestion.percent,
+                  goal: formatINR(suggestion.goalPaise),
+                });
+                body = translate(language, "suggestionGoalBody");
+              }
+              return (
+                <li key={suggestion.id} className="coach-option">
+                  <p className="coach-option-title">{title}</p>
+                  <p className="coach-option-body">{body}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : null}
+      <div className="coach-options-checkin">
+        <p className="coach-options-memory-label">
+          {translate(language, "suggestionsCheckinLabel")}
+        </p>
+        <MemoryCheckin
+          language={language}
+          loggedKinds={rememberedKinds}
+          onRemember={(kind) => {
+            onRemember(kind);
+            setRememberedKind(kind);
+          }}
+        />
+        <p className="coach-options-memory-hint" role="status" aria-live="polite">
+          {translate(
+            language,
+            rememberedKind ? "memorySaved" : "suggestionsMemoryHint",
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /**
  * The coach + waiting states share one card so the note, rule and controls do
  * not jump between frames. The countdown unlocks "Pay anyway" only at zero.
@@ -160,6 +252,9 @@ export function CoachCard({
   onOverrideNeed,
   onPayAnyway,
   onEdit,
+  suggestions,
+  onRemember,
+  rememberedKinds,
 }: CoachCardProps) {
   const hasPause = result.pauseSeconds > 0;
   const complete = stage === "waiting" && remainingSeconds <= 0;
@@ -229,6 +324,15 @@ export function CoachCard({
           hasPlayed={hasPlayed}
           hidden={overriddenNeed || audioIssue === "overridden"}
           onPlay={onPlay}
+        />
+      ) : null}
+
+      {stage === "coach" && !overriddenNeed && result.kind !== "need" ? (
+        <OtherOptionsPanel
+          language={language}
+          suggestions={suggestions}
+          onRemember={onRemember}
+          rememberedKinds={rememberedKinds}
         />
       ) : null}
 

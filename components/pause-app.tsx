@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import {
   BookOpen,
@@ -46,10 +47,19 @@ import {
 } from "@/lib/i18n";
 import { summarizeLedger } from "@/lib/ledger";
 import {
+  buildPurchaseSuggestions,
+  memoryKindsToday,
+} from "@/lib/habits";
+import {
   commitLedgerState,
   resetLedgerState,
   useLedgerState,
 } from "@/lib/ledger-store";
+import type { MemoryKind } from "@/lib/memory";
+import {
+  addMemory,
+  useMemoryState,
+} from "@/lib/memory-store";
 import { RULE_LABELS } from "@/lib/rules";
 import {
   appendRecord,
@@ -65,6 +75,15 @@ import {
 
 type Stage = "capture" | "analyzing" | "coach" | "waiting" | "resolved";
 type Outcome = "skipped" | "paid";
+
+function subscribeToMinute(onChange: () => void): () => void {
+  const timer = window.setInterval(onChange, 60_000);
+  return () => window.clearInterval(timer);
+}
+
+function currentMinute(): number {
+  return Math.floor(Date.now() / 60_000) * 60_000;
+}
 
 const ERROR_KEYS: Record<string, TranslationKey> = {
   EMPTY_TEXT: "emptyTextError",
@@ -149,6 +168,12 @@ function AnalyzingCard({
 
 export function PauseApp() {
   const store = useLedgerState();
+  const memory = useMemoryState();
+  const nowMs = useSyncExternalStore(
+    subscribeToMinute,
+    currentMinute,
+    () => 0,
+  );
   const [stage, setStage] = useState<Stage>("capture");
   const [text, setText] = useState("");
   const [eventSource, setEventSource] = useState<Source>("text");
@@ -189,6 +214,29 @@ export function PauseApp() {
     () => summarizeLedger(store.records, store.goalPaise),
     [store.records, store.goalPaise],
   );
+  const purchaseSuggestions = useMemo(() => {
+    if (!result) return [];
+    return buildPurchaseSuggestions({
+      purchase: {
+        merchant: result.merchant,
+        amountPaise: result.amountPaise,
+        category: result.category,
+        kind: result.kind,
+        goalPaise: store.goalPaise,
+      },
+      records: store.records,
+      memoryEvents: memory.events,
+      nowMs,
+    });
+  }, [result, store.records, store.goalPaise, memory.events, nowMs]);
+  const rememberedKinds = useMemo(
+    () => memoryKindsToday(memory.events, nowMs),
+    [memory.events, nowMs],
+  );
+
+  function handleRemember(kind: MemoryKind): void {
+    addMemory(kind);
+  }
 
   useEffect(() => {
     document.documentElement.lang = store.language;
@@ -795,6 +843,9 @@ export function PauseApp() {
                 onOverrideNeed={handleOverrideNeed}
                 onPayAnyway={handlePayAnyway}
                 onEdit={handleEditPurchase}
+                suggestions={purchaseSuggestions}
+                onRemember={handleRemember}
+                rememberedKinds={rememberedKinds}
               />
             ) : null}
 

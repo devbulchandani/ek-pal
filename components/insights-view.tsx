@@ -17,6 +17,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { AppNav } from "@/components/app-nav";
+import { HabitMemorySection } from "@/components/habit-memory-section";
 import { SavingsJar } from "@/components/savings-jar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -485,6 +486,7 @@ export function InsightsView() {
             </section>
           </div>
         )}
+        <HabitMemorySection />
       </main>
 
       <SiteFooter language={language} />
