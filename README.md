@@ -23,7 +23,7 @@ It is **not** a bank, wallet, or payment app. It has no UPI access, no real-mone
 
 ## What works
 
-This repository contains M0–M4: the pause loop with optional voice capture, an insights page, rules & settings, a weekly voice recap, four languages, a Voice Lab for beta evidence, and a public HTTPS deployment.
+This repository contains M0–M4: the pause loop with optional voice capture, an insights page, rules & settings, a weekly voice recap, four languages, a Voice Lab for beta evidence, and a public HTTPS deployment — plus the first **v2 slices**: local habit memory, “What Ek Pal remembers” and proactive “Other options” in the PWA, and a compiled native **Android companion overlay prototype** under `android/` (not yet device-tested). See [Verification status](#verification-status-27-december-2026-ist) for what is verified and what still needs a deploy/device pass.
 
 - **One clear pause flow:** `capture → analyzing → coach → waiting → resolved`, all on the home screen.
 - **Text always works:** the purchase input is always visible on the home screen. "Try an example" fills `Swiggy 480` or `Medicines 650`.
@@ -40,9 +40,12 @@ This repository contains M0–M4: the pause loop with optional voice capture, an
 - **Rules & settings (`/rules`):** the default rules in plain language, an editable whole-rupee savings goal (validated, stored as integer paise), a four-language picker, an AI-voice disclosure, and a reset control with confirmation.
 - **Navigation:** fixed, thumb-sized bottom nav (Pause / Insights / Rules) and a header language pill that opens the language picker.
 - **Voice Lab (`/lab`):** a publicly reachable beta-evidence harness linked only from the footer, not the primary nav. It holds 13 fixed cases: 12 live lines covering amount/number pronunciation, Indian brand names, native-script Hindi, Hinglish UI mapped to Hindi audio, one emotion tag, one sound tag, a two-sentence emotional line, the exact 500-character boundary, plus Marathi and Bengali lines; the 13th case checks that a 501-character request is rejected locally without a live call. Each live Run sends one line through `/api/voice` and shows status, HTTP code, latency, request ID, upstream warnings, voice tier and a playable WAV. Results, a 1–5 listening rating and notes stay in `localStorage` (`ekpal.lab.v1`); the export buttons produce a public-safe Markdown feedback draft, a JSON export, or copy the draft. Audio bytes, voice IDs and the model identifier are never exported.
+- **Habit memory (v2, local):** one-tap check-ins on `/insights` — *Bought vegetables/groceries*, *Cooked at home*, *Ordered out*, *Skipped delivery* — plus free-text notes, stored only in `ekpal.memory.v1`. A “What Ek Pal remembers” list shows the latest check-ins with per-item Forget and Forget all. Raw check-ins are pruned after 90 days (max 200). Pause history is separate: Reset jar clears the ledger; forgetting memory leaves the jar alone.
+- **Habits & proactive options (v2, on-device):** a pure TypeScript engine (`lib/habits.ts`) derives optional-spend totals, top category/merchant, same-day repeats and goal impact from the local ledger. `/insights` shows a calm **Habits & memory** summary and contextual tips. During the coach stage for a want/habit, an **Other options** panel shows up to three evidence-based cards — e.g. “That's pause #3 at Swiggy today”, “You noted groceries at home today” with a quick vegetable khichdi/roti idea, or the goal share — plus quick memory chips so context logged in the moment immediately unlocks a suggestion. Needs never get nudges; nothing is blocked; the facts/estimates are computed deterministically in code and no memory leaves the device. There is no server call for habits or suggestions.
+- **Android companion overlay (V2.3 prototype, source in [`android/`](android/README.md)):** a small native Kotlin app, **Ek Pal Companion 0.1.0**, that asks for the user-granted *Draw over other apps* permission, shows a draggable branded bubble above other apps, and — only when tapped — opens a compact overlay WebView of the live PWA. It is text-first (microphone requests are denied in the overlay), has an ongoing silent status notification with a Stop action, and never uses Accessibility/NotificationListener services, screen reading, auto-taps or payment integrations. **The debug APK builds and its 8 pure-JVM policy tests pass; it has not been installed or tested on a phone/emulator** (neither was available). Sideload/debug only, not Play-ready. See [`android/README.md`](android/README.md) for build commands, permissions, privacy limits and the pending real-device acceptance checklist.
 - **Public deployment:** https://ek-pal.vercel.app on Vercel (Next.js preset, Node.js 26.x functions in `iad1`). The production build registers `/api/voice` with a 120-second timeout and `/api/coach` and `/api/transcribe` with 60-second timeouts.
 
-Not yet built: a service worker/offline mode, additional languages beyond these four, and production monitoring. A real physical-phone pass and a human listening rating of the Voice Lab clips are still pending; see [Verification status](#verification-status-27-december-2026-ist), `docs/M3_LAUNCH_PACK.md`, and `docs/M4_LAUNCH_PACK.md`.
+Not yet built: a service worker/offline mode, additional languages beyond these four, production monitoring, and user-facing snooze/frequency settings for v2 suggestions. The Android companion is compiled and policy-tested but **not yet verified on a real phone/emulator**; the v2 PWA build is pushed to `main` but **not yet live on production** (Vercel CLI re-authentication required). A real physical-phone pass and a human listening rating of the Voice Lab clips are still pending; see [Verification status](#verification-status-27-december-2026-ist), `docs/M3_LAUNCH_PACK.md`, and `docs/M4_LAUNCH_PACK.md`.
 
 ## Run locally
 
@@ -188,12 +191,13 @@ Browser (Next.js App Router · React · Tailwind · localStorage)
  │                                                  └─ deterministic rules (lib/rules.ts) → pause length
  ├─ coach line / weekly recap / Voice Lab text ─► POST /api/voice ─► Sarvam's latest TTS model
  │                                                  └─ optional one fallback; returns WAV + warnings + requestId
- └─ ekpal.v1 ledger ─► home jar · /insights · /rules       ekpal.lab.v1 ─► /lab results, ratings, export
+ ├─ ekpal.v1 ledger + ekpal.memory.v1 check-ins ─► lib/habits.ts (pure) ─► Habits & memory + Other options
+ └─ home jar · /insights · /rules                           ekpal.lab.v1 ─► /lab results, ratings, export
 ```
 
 - **Sarvam products in the product loop:** Sarvam 105B for reading the purchase, Sarvam Dictate for speech-to-text, and **Sarvam's latest TTS model** for spoken coach lines, the weekly recap and the Voice Lab. The preview voice is configured only on the server through environment variables; the text path stays usable if voice fails.
-- **Deterministic core:** rules, integer-paise ledger math, goal parsing, recap summaries and all request/response validation are plain TypeScript and Zod in `lib/`, so the model never sets a pause length or moves money.
-- **Persistence:** `localStorage` only — `ekpal.v1` for the ledger, goal and language, and `ekpal.lab.v1` for Voice Lab results, ratings and notes. No accounts, server database, cookies or analytics.
+- **Deterministic core:** rules, integer-paise ledger math, goal parsing, recap summaries, habit patterns, savings options and all request/response validation are plain TypeScript and Zod in `lib/`, so the model never sets a pause length, invents memory or moves money.
+- **Persistence:** `localStorage` only — `ekpal.v1` for the ledger, goal and language, `ekpal.lab.v1` for Voice Lab results/ratings, and `ekpal.memory.v1` for explicit habit check-ins/notes. No accounts, server database, cookies or analytics.
 - **Hosting:** Vercel (Next.js preset, Node.js 26.x functions in `iad1`); `/api/voice` has a 120 s timeout and `/api/coach` and `/api/transcribe` have 60 s timeouts. Deployments are run manually with `vercel --prod` because the Vercel project is not Git-connected.
 
 ## API routes
@@ -237,6 +241,10 @@ components/
   insights-view.tsx        ledger stats + recap audio lifecycle
   rules-view.tsx           goal form, language picker, reset
   lab-view.tsx             Voice Lab cases, results, ratings, export UI
+  habit-memory-section.tsx Habits & memory on Insights (check-ins, list, tips)
+  memory-checkin.tsx       Quick check-in chips shared by Insights and coach
+android/                   Native Kotlin companion prototype (V2.3): MainActivity,
+                           foreground overlay service, bubble/panel views, policy tests
   ek-pal-logo.tsx
 lib/
   types.ts                 Zod schemas + shared types
@@ -247,6 +255,9 @@ lib/
   lab-cases.ts             13 fixed Voice Lab cases (12 live + 1 validation)
   lab.ts                   Lab schema, storage, summary and export builders
   lab-store.ts             useSyncExternalStore wrapper for ekpal.lab.v1
+  memory.ts                Explicit memory events, schema, retention, persistence
+  memory-store.ts          useSyncExternalStore wrapper for ekpal.memory.v1
+  habits.ts                Pure optional-spend roll-up + purchase suggestions
   coach.ts                 fallback extraction + prompt-independent coach line
   coach-service.ts         model → rule orchestration
   client-api.ts            browser fetch helpers
@@ -255,7 +266,7 @@ lib/
   i18n.ts                  English, Hindi, Marathi, Bengali copy + formatting
   errors.ts, http.ts       typed errors + route helpers
   sarvam/                  server-only Sarvam clients
-tests/                     10 Vitest files, 158 tests, no live calls
+tests/                     12 Vitest files, 178 tests, no live calls; android/ has 8 JVM policy tests
 scripts/smoke-sarvam.mjs   manual live smoke, not used by tests or build
 docs/LAUNCH_DAY1.md        human checklist + first update/post drafts
 docs/M2_LAUNCH_PACK.md     M2 status, remaining human steps, post #2 copy
@@ -275,11 +286,27 @@ docs/evidence/             public-safe Voice Lab run JSON
 - The text you submit is sent to Sarvam for analysis, and the final coach line is sent for TTS when voice is configured. Nothing else leaves the browser.
 - The jar only records choices on this device. Clearing browser storage removes everything, including the saved language and goal; pressing "Reset jar" clears records and receipts but keeps the current goal and language. The weekly recap is generated on-device from local records. This is a prototype for the Sarvam Year-End Hackathon, not financial advice.
 - The Voice Lab (`/lab`) keeps its run metadata, ratings and notes only in this browser under `ekpal.lab.v1`. It sends a fixed line to `/api/voice` only when you tap Run; audio is kept in memory for the tab and is not saved to the exported files. Markdown and JSON exports include case text, status, HTTP code, latency, request ID, warnings, rating and notes, but never audio bytes, voice IDs or the model identifier. "Clear lab" removes that local data.
+- **Habit memory** lives only in this browser under `ekpal.memory.v1`: explicit check-ins and notes you enter, not bank/SMS/notification data. The habit engine reads your local ledger and memory on-device; this build sends neither to a model or server for suggestions. Each memory item can be forgotten individually or all at once, and “forget all memory” leaves the jar/ledger untouched; Reset jar leaves memory untouched. Raw memory events are kept for at most 90 days (max 200). Savings figures are estimates from your own logs, not financial advice.
 - No dark patterns: no shame copy, no fake counts, no invented amounts, no fake product calls. If a live Sarvam call has not succeeded yet, the UI says the local fallback or text-only state is in use.
 
 ## Verification status (27 December 2026, IST)
 
-**Automated checks.** `pnpm lint`, `pnpm typecheck`, `pnpm test` (10 files, 158 tests; all upstream calls mocked), and `pnpm build` pass. M4 added tests for the 13-case Voice Lab plan (coverage, tags, exact 500-character boundary), Lab persistence and Markdown/JSON export builders, and upstream TTS warning pass-through; the M3 tests for recap windows, goal parsing, per-language voice routing and native-script coach lines remain. No test or build step makes a live Sarvam call.
+**Automated checks.** `pnpm lint`, `pnpm typecheck`, `pnpm test` (12 files, 178 tests; all upstream calls mocked), and `pnpm build` pass. The v2 habit-memory work added 20 tests for memory validation/retention/persistence, local-day boundaries, optional-spend and repeat-merchant roll-ups, purchase-suggestion ordering/caps, need suppression, groceries-only-for-food and the goal-share threshold; the M4 Voice Lab and M3 tests remain. No test or build step makes a live Sarvam call.
+
+**V2.1/V2.2 local verification (27 December 2026, ~15:40 IST — not yet deployed to production):**
+
+- **Build and tests:** the 20 new tests plus the existing 158 pass (`12 files, 178 tests`); lint, typecheck and production build pass. No live Sarvam call is made by tests, build or the habit engine.
+- **Local production build (`pnpm start --port 3100`, headless Chrome 390×844) with a seeded sample ledger** (two same-day Swiggy pauses: one skipped, one paid; one Myntra skip yesterday) and mocked `/api/coach` + `/api/voice`: `/insights → Habits & memory` showed **₹2,160 considered, ₹1,680 kept, ₹480 paid**, “Optional pauses: 3”, “Biggest trigger: Shopping (1×)”, the same-day Swiggy repeat line and the saved line. Tapping **Bought vegetables/groceries** wrote `ekpal.memory.v1`, disabled/pressed the chip, showed “Noted for today.” and immediately surfaced the groceries meal-idea card. Adding a note (“paneer at home”) listed it in **What Ek Pal remembers**; **Forget** removed only that item; **Forget all memory** cleared `ekpal.memory.v1` while the three ledger records stayed untouched; the jar stayed ₹1,680.
+- **Coach options (mocked coach/voice only):** submitting `Swiggy 480` showed **Other options** with “That's pause #3 at Swiggy today.”, “Optional spends logged today: 1.” and “You noted groceries at home today.” plus the khichdi/roti alternative. The groceries chip was pressed/disabled from the persisted memory; tapping **Cooked at home** added `home_cooked` to memory, marked the chip, and changed the hint to “Noted for today.” A mocked **need** reading (`Medicines 650`) showed no Other options panel and the regular “Okay, pay” action. The mock requests stayed local: one `/api/coach` + one `/api/voice` per analysis, no live calls.
+- **Layout/accessibility:** `/insights` (with the new section) had no horizontal overflow at 390 px or 320 px in English, Hindi, Marathi and Bengali; the Marathi coach options panel also fit at 320 px. Axe reported 0 violations on `/insights` (English and Bengali states) and on the coach options state (one manual color-contrast review remains). The new copy has 39 keys in each of the four language dictionaries (222 keys each; typecheck enforces parity).
+- **Deployment status:** this v2 build is committed and pushed to `main` (`5d8be89`, plus docs), but the Vercel CLI login expired at 01:03 IST on 27 December and rejected the deploy attempt at ~15:50 IST. **Production https://ek-pal.vercel.app still serves the M4 build until the human re-authenticates Vercel and runs a deploy.** No live Sarvam calls were used for the v2 local checks.
+
+**V2.3 Android companion build verification (27 December 2026, ~16:00 IST — not device-tested):**
+
+- **Source:** native Kotlin app in `android/` (plain Android Views, no new AndroidX/Compose dependencies), package `app.ekpal.companion`, label “Ek Pal Companion”, version 0.1.0, minSdk 26 / target 37. See [`android/README.md`](android/README.md) for what it does and never does, permissions, build/install steps and the 15-step device checklist.
+- **Build/test/lint:** `./gradlew :app:testDebugUnitTest :app:assembleDebug` passed; **8/8 JVM policy tests passed** (allowlisted HTTPS origin/lookalike rejection, external-link schemes, bubble clamping with insets/rotation/tiny screens, panel toggle/collapse/expand); `:app:lintDebug` passed with **0 errors and 1 benign warning** (`ObsoleteSdkInt` on the v26 mipmap directory; removing it broke AAPT icon resolution). Debug APK built at `android/app/build/outputs/apk/debug/app-debug.apk` (964,933 bytes; SHA-256 `b06b3e2e4b2345558ec4879151360f25660ac4a55039448a04a80265d28749d8`; local/ignored, not committed). `aapt2` confirmed exactly five permissions: `INTERNET`, `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`; service exported=false with `specialUse` foreground type and its required subtype property; `allowBackup=false`, cleartext traffic disabled. **No RECORD_AUDIO, accessibility or notification-listener permission.**
+- **Behaviour implemented in source:** explicit-button overlay permission Settings intent; Start disabled until granted; optional notification permission; user-invoked draggable bubble (`TYPE_APPLICATION_OVERLAY`) with × stop badge; tap toggles a compact overlay panel whose WebView loads `https://ek-pal.vercel.app` (JS + DOM storage, no JS bridge, file/content/geolocation/mixed content off, main-frame navigation restricted to that HTTPS host); loading/error/retry; header collapse/close/Stop; ongoing silent notification with Stop; clean removal of windows/WebView on stop; mic/geolocation requests denied so the text floor remains. No screen/notification reading, auto-tap, payment/UPI integration, analytics, accounts or cloud sync. It loads the currently live PWA, so **v2 habit memory/options appear in the overlay only after the v2 PWA is deployed**.
+- **Not verified:** no emulator package or connected Android device was available (`adb devices` empty), so **install, launch, permission flows, bubble/panel rendering, drag/rotation, foreground-service lifecycle, keyboard/IME behaviour, WebView PWA loading, mic-denied state, error/retry, external links and hardware/gesture Back are all untested at runtime**. It is a local debug build, not signed for Play/release; the overlay sends interactions through the live PWA/API only when the user uses it. No live Sarvam/API calls were made while building/testing the companion.
 
 **M4 live production — https://ek-pal.vercel.app/lab (deployed 27 December 2026, ~15:03 IST):**
 
@@ -304,6 +331,8 @@ docs/evidence/             public-safe Voice Lab run JSON
 
 **Still not verified (human actions):** a physical phone over HTTPS with its real microphone, audible output on a phone, iOS Safari MediaRecorder, PWA "Add to Home Screen" install, a native-speaker review of the Marathi/Bengali copy and voices, and a human listening pass with 1–5 ratings for the 12 Voice Lab clips. The Tally feedback form has not been submitted, no demo video has been recorded, and the final entry has not been submitted. Copy, fields and short phone test scripts are in `docs/M2_LAUNCH_PACK.md`, `docs/M3_LAUNCH_PACK.md` and `docs/M4_LAUNCH_PACK.md`; the feedback draft is `docs/MODEL_FEEDBACK_DRAFT.md`.
 
+**V2 human actions still pending:** (a) re-authenticate the Vercel CLI (`vercel login`; the previous session expired at 01:03 IST on 27 Dec) and redeploy with `vercel --prod` so the pushed V2.1/V2.2 PWA goes live; then smoke-check `/insights → Habits & memory` on production; (b) install `android/app/build/outputs/apk/debug/app-debug.apk` on a real Android phone (allow installing unknown apps), grant Draw over other apps only via the in-app button, start the bubble, test it over another app, and run `android/README.md`'s checklist — re-check after v2 is live; (c) review the new Hindi/Marathi/Bengali habit/suggestion copy with native speakers; (d) decide whether snooze/frequency settings and optional guarded rephrasing are wanted before M5.
+
 **M2 verification (26 December 2026, IST — retained):** production English and Hindi live loops; WebM/Opus MediaRecorder and iOS-style fragmented AAC `.m4a` through `/api/transcribe`; missing amount → 422; real 60-second countdown lock/unlock and jar persistence; permission denied, manual stop, 25-second auto-stop, failure/retry and mocked pay-anyway sheet checks; secret scans clean. Details and exact numbers remain in git history and `docs/M2_LAUNCH_PACK.md`.
 
 **Leaderboard:** a live-link update was submitted 26 December at ~22:22 IST (review takes about 3 hours; no reviews 12 AM–8 AM IST). Approval of that update and any stage change were not confirmed at this M4 handoff. The agent submitted nothing to the leaderboard for M3 or M4; follow-up fields are in `docs/M3_LAUNCH_PACK.md` and `docs/M4_LAUNCH_PACK.md` if the human wants the newer live build re-reviewed. The Tally feedback form, social-post link form, demo-video upload and final submission are also untouched by the agent.
@@ -311,5 +340,7 @@ docs/evidence/             public-safe Voice Lab run JSON
 ## What's next (M5 and human steps)
 
 M5 is final QA and submission. Human steps, in order: (1) run the phone script on a real device, including the `/lab` listening pass and the `/insights`, `/rules`, Marathi and Bengali checks; (2) listen to the 12 Voice Lab clips, add ratings/notes in `/lab`, update `docs/MODEL_FEEDBACK_DRAFT.md` with the export, and submit the official Tally feedback form; (3) record 30–45 s raw clips and edit the 60–90 s demo following `docs/DEMO_SCRIPT.md`, then upload it; (4) publish post #4/#5 and submit a published post link through **Add a social post**; (5) check the leaderboard and submit any approved update; (6) re-check the official hackathon page, FAQ and Discord, choose the final track, and submit the final entry using `docs/FINAL_SUBMISSION_DRAFT.md`; (7) after acceptance, send the `Shipped` update. Track choice and final submission remain human decisions, and the hard deadline is 12:00 AM IST on 30 December 2026 (29 December is the last full day).
+
+Before that: **(0a)** re-run `vercel login` and `vercel --prod` to publish the already-pushed v2 PWA (`5d8be89` + docs); **(0b)** for the Android overlay, follow [`android/README.md`](android/README.md) to install the local debug APK on a real phone and complete its acceptance checklist — it is compiled/tested but not device-verified, and it shows the live PWA, so deploy v2 first.
 
 Built for the **Sarvam Year-End Hackathon**.
