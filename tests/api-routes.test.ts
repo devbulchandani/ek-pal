@@ -593,6 +593,37 @@ describe("POST /api/voice", () => {
     expect(sent).not.toHaveProperty("speaker");
   });
 
+  it("passes through upstream TTS warnings and request metadata", async () => {
+    vi.stubEnv("SARVAM_API_KEY", "test-key");
+    vi.stubEnv("SARVAM_TTS_MODEL", "test-latest-tts");
+    vi.stubEnv("SARVAM_TTS_SPEAKER_EN", "test-voice-en");
+    const upstreamWarnings = [
+      "An unsupported emotion tag was replaced.",
+      "Part of the audio could not be quality-checked.",
+    ];
+    const fetchMock = stubFetch(async () =>
+      jsonResponse({
+        request_id: "tts-warn-1",
+        audios: [audioBase64],
+        warnings: upstreamWarnings,
+      }),
+    );
+
+    const response = await voicePOST(
+      voiceRequest({
+        text: "<happy>One pause is a win.</happy>",
+        language: "en",
+      }),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.warnings).toEqual(upstreamWarnings);
+    expect(body.requestId).toBe("tts-warn-1");
+    expect(body.modelTier).toBe("latest");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("uses SARVAM_TTS_SPEAKER and SARVAM_TTS_LANGUAGE for English requests", async () => {
     vi.stubEnv("SARVAM_API_KEY", "test-key");
     vi.stubEnv("SARVAM_TTS_MODEL", "test-latest-tts");

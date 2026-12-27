@@ -114,7 +114,7 @@ async function callTts(args: CallTtsArgs): Promise<VoiceResponse> {
   return {
     audioBase64,
     mimeType: "audio/wav",
-    warnings: [],
+    warnings: validated.data.warnings ?? [],
     requestId: validated.data.request_id ?? requestId,
     latencyMs: Math.max(0, Date.now() - args.startedAt),
     modelTier: args.tier,

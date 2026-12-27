@@ -159,6 +159,7 @@ export const ChatCompletionResponseSchema = z.object({
 export const TtsResponseSchema = z.object({
   request_id: z.string().nullish(),
   audios: z.array(z.string().min(1)).min(1),
+  warnings: z.array(z.string()).nullish(),
 });
 
 export const DictateResponseSchema = z.object({

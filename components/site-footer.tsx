@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { translate } from "@/lib/i18n";
 import type { Language } from "@/lib/types";
 
@@ -16,6 +17,11 @@ export function SiteFooter({ language, action }: SiteFooterProps) {
           <p>{translate(language, "footerDisclaimer")}</p>
           <p className="mt-1.5 font-bold text-ink-soft/90">
             {translate(language, "footerCredit")}
+          </p>
+          <p className="mt-1.5">
+            <Link href="/lab" className="footer-link">
+              Voice Lab — beta TTS tests
+            </Link>
           </p>
         </div>
         {action}
