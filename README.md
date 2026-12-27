@@ -11,9 +11,19 @@ It is **not** a bank, wallet, or payment app. It has no UPI access, no real-mone
 
 > The jar is a commitment ledger, not a bank balance. It records money you chose not to spend; you move the real money to savings yourself.
 
+## Screenshots
+
+390×844 mobile captures from the live production app. The ledger and jar values shown are seeded demo data, not a real user's spending.
+
+| Home | Insights | Rules & settings |
+|---|---|---|
+| ![Home](docs/screenshots/home.png) | ![Insights](docs/screenshots/insights.png) | ![Rules and settings](docs/screenshots/rules.png) |
+| **Voice Lab** | **Voice Lab result** | **Marathi home** |
+| ![Voice Lab](docs/screenshots/lab.png) | ![Voice Lab case result](docs/screenshots/lab-case.png) | ![Marathi home](docs/screenshots/marathi-home.png) |
+
 ## What works
 
-This repository contains M0–M3: the pause loop with optional voice capture, an insights page, rules & settings, a weekly voice recap, four languages, and a public HTTPS deployment.
+This repository contains M0–M4: the pause loop with optional voice capture, an insights page, rules & settings, a weekly voice recap, four languages, a Voice Lab for beta evidence, and a public HTTPS deployment.
 
 - **One clear pause flow:** `capture → analyzing → coach → waiting → resolved`, all on the home screen.
 - **Text always works:** the purchase input is always visible on the home screen. "Try an example" fills `Swiggy 480` or `Medicines 650`.
@@ -29,9 +39,10 @@ This repository contains M0–M3: the pause loop with optional voice capture, an
 - **Insights (`/insights`):** saved total, goal progress bar, paused and skipped counts, skip rate, top trigger, and a last-7-days recap with **Play recap** that speaks the recap through `/api/voice`. The recap text shows immediately; one request is made per tap, and a failed or blocked voice request leaves the text usable.
 - **Rules & settings (`/rules`):** the default rules in plain language, an editable whole-rupee savings goal (validated, stored as integer paise), a four-language picker, an AI-voice disclosure, and a reset control with confirmation.
 - **Navigation:** fixed, thumb-sized bottom nav (Pause / Insights / Rules) and a header language pill that opens the language picker.
+- **Voice Lab (`/lab`):** a publicly reachable beta-evidence harness linked only from the footer, not the primary nav. It holds 13 fixed cases: 12 live lines covering amount/number pronunciation, Indian brand names, native-script Hindi, Hinglish UI mapped to Hindi audio, one emotion tag, one sound tag, a two-sentence emotional line, the exact 500-character boundary, plus Marathi and Bengali lines; the 13th case checks that a 501-character request is rejected locally without a live call. Each live Run sends one line through `/api/voice` and shows status, HTTP code, latency, request ID, upstream warnings, voice tier and a playable WAV. Results, a 1–5 listening rating and notes stay in `localStorage` (`ekpal.lab.v1`); the export buttons produce a public-safe Markdown feedback draft, a JSON export, or copy the draft. Audio bytes, voice IDs and the model identifier are never exported.
 - **Public deployment:** https://ek-pal.vercel.app on Vercel (Next.js preset, Node.js 26.x functions in `iad1`). The production build registers `/api/voice` with a 120-second timeout and `/api/coach` and `/api/transcribe` with 60-second timeouts.
 
-Not yet built: the Voice Lab, a service worker/offline mode, additional languages beyond these four, and production monitoring. A real physical-phone pass is still pending; see [Verification status](#verification-status-27-december-2026-ist) and `docs/M3_LAUNCH_PACK.md`.
+Not yet built: a service worker/offline mode, additional languages beyond these four, and production monitoring. A real physical-phone pass and a human listening rating of the Voice Lab clips are still pending; see [Verification status](#verification-status-27-december-2026-ist), `docs/M3_LAUNCH_PACK.md`, and `docs/M4_LAUNCH_PACK.md`.
 
 ## Run locally
 
@@ -45,6 +56,8 @@ pnpm dev
 ```
 
 Open **http://localhost:3000**.
+
+The main pause flow is at `/`; `/insights` and `/rules` are in the bottom nav. The Voice Lab is at `/lab` and is linked from the footer.
 
 Use `localhost`, not `127.0.0.1`, for the dev server: Next.js 16 blocks dev-only HMR resources from other origins by default, which can stop hydration in development. Production is unaffected.
 
@@ -115,7 +128,7 @@ pnpm test        # Vitest, pure logic + route handlers against mocks; never call
 pnpm build
 ```
 
-Automated tests cover the rule thresholds and late-night boundaries, integer-paise ledger math, deterministic fallback extraction and coach-line composition, storage validation, env-driven voice configuration, and all three API route handlers with mocked upstream `fetch` responses. No test spends credits.
+Automated tests cover the rule thresholds and late-night boundaries, integer-paise ledger math, deterministic fallback extraction and coach-line composition, storage validation, env-driven voice configuration, the Voice Lab case plan and export builders, and all three API route handlers with mocked upstream `fetch` responses. No test spends credits.
 
 ### Manual live smoke (optional, spends a little credit)
 
@@ -166,6 +179,23 @@ All money is handled as integer paise.
 - **Play recap** makes one `/api/voice` request per tap and caches the clip for that recap text. If the browser blocks playback after the async fetch, the button stays ready with a “tap to play” hint; if voice fails, the recap text remains with a quiet note.
 - `/rules` edits the savings goal as whole rupees (₹100–₹10,00,00,000, stored as integer paise), offers the four-language picker, explains the default rules, discloses that the voice is AI-generated, and can reset the local jar with confirmation. Reset clears records and receipts but keeps the current goal and language.
 
+## Architecture and Sarvam products
+
+```text
+Browser (Next.js App Router · React · Tailwind · localStorage)
+ ├─ optional mic clip ─► POST /api/transcribe ─► Sarvam Dictate ─► editable transcript
+ ├─ typed / transcript text ─► POST /api/coach ─► Sarvam 105B ─► Zod extraction
+ │                                                  └─ deterministic rules (lib/rules.ts) → pause length
+ ├─ coach line / weekly recap / Voice Lab text ─► POST /api/voice ─► Sarvam's latest TTS model
+ │                                                  └─ optional one fallback; returns WAV + warnings + requestId
+ └─ ekpal.v1 ledger ─► home jar · /insights · /rules       ekpal.lab.v1 ─► /lab results, ratings, export
+```
+
+- **Sarvam products in the product loop:** Sarvam 105B for reading the purchase, Sarvam Dictate for speech-to-text, and **Sarvam's latest TTS model** for spoken coach lines, the weekly recap and the Voice Lab. The preview voice is configured only on the server through environment variables; the text path stays usable if voice fails.
+- **Deterministic core:** rules, integer-paise ledger math, goal parsing, recap summaries and all request/response validation are plain TypeScript and Zod in `lib/`, so the model never sets a pause length or moves money.
+- **Persistence:** `localStorage` only — `ekpal.v1` for the ledger, goal and language, and `ekpal.lab.v1` for Voice Lab results, ratings and notes. No accounts, server database, cookies or analytics.
+- **Hosting:** Vercel (Next.js preset, Node.js 26.x functions in `iad1`); `/api/voice` has a 120 s timeout and `/api/coach` and `/api/transcribe` have 60 s timeouts. Deployments are run manually with `vercel --prod` because the Vercel project is not Git-connected.
+
 ## API routes
 
 All routes return typed JSON errors as `{ "error": { "code", "message", "retryable" } }`. Logs never include request bodies, audio, keys, or generated speech.
@@ -174,9 +204,11 @@ All routes return typed JSON errors as `{ "error": { "code", "message", "retryab
 |---|---|---|
 | `POST /api/coach` | Validates `{ text, language, localHour, goalPaise? }` for `en`, `hi`, `mr`, `bn`; extracts with Sarvam 105B or the local fallback; applies the rule engine and writes the rule/goal clause in the selected language. | Missing key or model/transport failure → labelled deterministic fallback. Missing amount → `422 AMOUNT_MISSING`. |
 | `POST /api/transcribe` | Validates a multipart clip (allowed audio MIME types, max 10 MB) and language; forwards in memory to Dictate (`/v2/dictate`, clip mode, `mode=codemix`, small merchant vocabulary) with `en-IN`, `hi-IN`, `mr-IN` or `bn-IN`. | Missing key → `503 SARVAM_NOT_CONFIGURED` before reading the upload. Empty speech → `422 NO_SPEECH`. Unsupported type → `415 UNSUPPORTED_AUDIO`. |
-| `POST /api/voice` | Validates `{ text, language }` against the env text limit (default 500, hard cap 500); calls `/text-to-speech` with `SARVAM_TTS_MODEL`, the language's own `language_code` and `SARVAM_TTS_SPEAKER_<LANG>` (English may use `SARVAM_TTS_SPEAKER`), and `SARVAM_TTS_TIMEOUT_MS`. Returns `{ audioBase64, mimeType, warnings, requestId, latencyMs, modelTier }`. | Missing key or model → `503`. Text over limit → `422 TEXT_TOO_LONG`. After one optional stable fallback, failures return typed errors so the UI stays text-only. |
+| `POST /api/voice` | Validates `{ text, language }` against the env text limit (default 500, hard cap 500); calls `/text-to-speech` with `SARVAM_TTS_MODEL`, the language's own `language_code` and `SARVAM_TTS_SPEAKER_<LANG>` (English may use `SARVAM_TTS_SPEAKER`), and `SARVAM_TTS_TIMEOUT_MS`. Returns `{ audioBase64, mimeType, warnings, requestId, latencyMs, modelTier }`, passing through any upstream `warnings`. | Missing key or model → `503`. Text over 500 characters → `400 INVALID_INPUT` from request validation before any upstream call; if `SARVAM_TTS_MAX_TEXT_CHARS` is configured lower than 500, longer text → `422 TEXT_TOO_LONG`. After one optional stable fallback, failures return typed errors so the UI stays text-only. |
 
 Server code lives in `lib/sarvam/` (`chat.ts`, `dictate.ts`, `tts.ts`) with endpoint formats based on the current [Sarvam docs](https://docs.sarvam.ai).
+
+The Voice Lab uses this same `/api/voice` route; it has no separate server endpoint and never runs on page load, render or a timer. Only an explicit Run or Run untested tap sends a request.
 
 ## Project map
 
@@ -185,6 +217,7 @@ app/
   page.tsx                 home + pause flow
   insights/page.tsx        saved total, stats, weekly voice recap
   rules/page.tsx           default rules, goal, language, reset
+  lab/page.tsx             beta Voice Lab evidence harness (/lab)
   layout.tsx               fonts, metadata, viewport
   globals.css              ledger-paper design system + motion
   manifest.ts              PWA manifest
@@ -203,6 +236,7 @@ components/
   savings-jar.tsx          illustrated SVG jar with coin animation
   insights-view.tsx        ledger stats + recap audio lifecycle
   rules-view.tsx           goal form, language picker, reset
+  lab-view.tsx             Voice Lab cases, results, ratings, export UI
   ek-pal-logo.tsx
 lib/
   types.ts                 Zod schemas + shared types
@@ -210,6 +244,9 @@ lib/
   ledger.ts                pure integer ledger summary
   insights.ts              last-7-days roll-up + recap sentence
   settings.ts              whole-rupee goal input parsing
+  lab-cases.ts             13 fixed Voice Lab cases (12 live + 1 validation)
+  lab.ts                   Lab schema, storage, summary and export builders
+  lab-store.ts             useSyncExternalStore wrapper for ekpal.lab.v1
   coach.ts                 fallback extraction + prompt-independent coach line
   coach-service.ts         model → rule orchestration
   client-api.ts            browser fetch helpers
@@ -218,11 +255,17 @@ lib/
   i18n.ts                  English, Hindi, Marathi, Bengali copy + formatting
   errors.ts, http.ts       typed errors + route helpers
   sarvam/                  server-only Sarvam clients
-tests/                     8 Vitest files, 133 tests, no live calls
+tests/                     10 Vitest files, 158 tests, no live calls
 scripts/smoke-sarvam.mjs   manual live smoke, not used by tests or build
 docs/LAUNCH_DAY1.md        human checklist + first update/post drafts
 docs/M2_LAUNCH_PACK.md     M2 status, remaining human steps, post #2 copy
 docs/M3_LAUNCH_PACK.md     M3 status, remaining human steps, post #3 copy
+docs/M4_LAUNCH_PACK.md     M4 status, live Voice Lab evidence, post #4 copy
+docs/MODEL_FEEDBACK_DRAFT.md  human-submission feedback draft (not submitted)
+docs/DEMO_SCRIPT.md        shot-by-shot 60–90 s demo and raw-clip script
+docs/FINAL_SUBMISSION_DRAFT.md  final-submission copy and checklist (draft)
+docs/screenshots/          README mobile captures (390×844)
+docs/evidence/             public-safe Voice Lab run JSON
 ```
 
 ## Privacy and limits
@@ -231,13 +274,25 @@ docs/M3_LAUNCH_PACK.md     M3 status, remaining human steps, post #3 copy
 - The audio clip is held in memory and forwarded once to Dictate; it is not written to disk, logged, or persisted by this app. In live smoke mode only, the script writes its own synthetic TTS sample to `/tmp` so a human can listen to it.
 - The text you submit is sent to Sarvam for analysis, and the final coach line is sent for TTS when voice is configured. Nothing else leaves the browser.
 - The jar only records choices on this device. Clearing browser storage removes everything, including the saved language and goal; pressing "Reset jar" clears records and receipts but keeps the current goal and language. The weekly recap is generated on-device from local records. This is a prototype for the Sarvam Year-End Hackathon, not financial advice.
+- The Voice Lab (`/lab`) keeps its run metadata, ratings and notes only in this browser under `ekpal.lab.v1`. It sends a fixed line to `/api/voice` only when you tap Run; audio is kept in memory for the tab and is not saved to the exported files. Markdown and JSON exports include case text, status, HTTP code, latency, request ID, warnings, rating and notes, but never audio bytes, voice IDs or the model identifier. "Clear lab" removes that local data.
 - No dark patterns: no shame copy, no fake counts, no invented amounts, no fake product calls. If a live Sarvam call has not succeeded yet, the UI says the local fallback or text-only state is in use.
 
 ## Verification status (27 December 2026, IST)
 
-**Automated checks.** `pnpm lint`, `pnpm typecheck`, `pnpm test` (8 files, 133 tests; all upstream calls mocked), and `pnpm build` pass. M3 added tests for 7-day recap windows, goal input parsing, per-language voice env precedence, native-script Marathi/Bengali coach lines, and Dictate/TTS language codes. No test or build step makes a live Sarvam call.
+**Automated checks.** `pnpm lint`, `pnpm typecheck`, `pnpm test` (10 files, 158 tests; all upstream calls mocked), and `pnpm build` pass. M4 added tests for the 13-case Voice Lab plan (coverage, tags, exact 500-character boundary), Lab persistence and Markdown/JSON export builders, and upstream TTS warning pass-through; the M3 tests for recap windows, goal parsing, per-language voice routing and native-script coach lines remain. No test or build step makes a live Sarvam call.
 
-**M3 live production — https://ek-pal.vercel.app (deployed 27 December 2026, just after midnight IST):**
+**M4 live production — https://ek-pal.vercel.app/lab (deployed 27 December 2026, ~15:03 IST):**
+
+- Routes: `GET /`, `/insights`, `/rules`, `/lab`, `/manifest.webmanifest` return 200 over HTTPS; the deployment manifest still registers `/api/voice` at 120 s and `/api/coach` + `/api/transcribe` at 60 s (Node.js 26.x, `iad1`). The footer link on the home screen opens `/lab`; the bottom nav does not include it.
+- **Voice Lab batch:** 13 fixed cases ran sequentially in headless Chrome at 390×844 against production. **12/12 live cases returned HTTP 200** on the latest tier with `warnings: []` and valid WAV audio; the validation case was rejected locally as expected with HTTP 400 `INVALID_INPUT` after 299 ms (no audio, no upstream call). Route-reported latency for the 12 generated clips: **1,231 ms min / 2,139 ms median / 4,111 ms max**; the whole 13-case batch took 50 s. Per-case text, status, latency, request IDs, warnings and audio sizes are in `docs/evidence/voice-lab-2026-12-27.json`.
+- **Audio checks:** all 12 generated WAVs loaded in the browser (`readyState 4`), with browser-reported durations from about **5.2 s to 37.5 s**. The first clip (`amount-numbers`, 11.36 s) played in headless Chrome (currentTime 1.563 s after roughly 1.6 s, no media error). This verifies decoding and playback, not pronunciation or quality: the agent did not listen to or rate the clips.
+- **Coverage:** the exact **500-character** line was accepted (HTTP 200, a roughly 37.5 s WAV, 4,111 ms route latency). The **501-character** line was rejected before any upstream call with HTTP 400 `INVALID_INPUT` from the request schema (the route's `422 TEXT_TOO_LONG` only applies when `SARVAM_TTS_MAX_TEXT_CHARS` is configured below 500; that path is unit-tested with mocks). The `<happy>…</happy>` emotion-tag case and `[SIGH]` sound-tag case both returned 200 with no warnings; Hindi (3), Marathi (1) and Bengali (2) cases generated. Human listening for pronunciation and tag effect is still pending.
+- **Local production build UI checks (`pnpm start --port 3100`, mocked `/api/voice` except for the validation case):** `/lab` had no horizontal overflow at 390 px or 320 px and axe reported 0 violations (one manual color-contrast review remains); the populated production state also had no overflow at 390 and 320 px, with 0 axe violations at 390 px. A mocked success displayed status, HTTP code, latency, request ID, warnings, audio bytes and a playable audio element; an upstream warnings array was displayed and carried into the summary; a 4/5 rating and notes persisted to `ekpal.lab.v1`; the preview reflected the rating, notes, warning and request ID; **Copy Markdown** reported success; the real local route rejected the 501-character case as expected with no audio or rating block; **Clear lab** removed `ekpal.lab.v1` and restored the “not run yet” preview; the home footer link navigated to `/lab`. The live 12-call batch above was run on production, not locally.
+- **Console capture:** `[lab]` console entries for the production batch contained 12 generated lines with requestId, latencyMs, warnings and modelTier, plus one validation rejection; no audio, API key or model identifier was logged. The three earlier local mocked entries were separate from the production counts.
+- **Secret scan:** production HTML and static JS/CSS for `/`, `/insights`, `/rules` and `/lab` (15 text assets, all 200), the local `.next/static` bundle, `public/`, the tracked worktree and git tree were scanned for 10 non-public values from `.env.local` and local preview notes. Zero hits; only the public `https://docs.sarvam.ai` link matched the preview-URL pattern in tracked docs/tests. Production HTML contains no `localhost`; the new docs, evidence, feedback draft and screenshots were checked for the registered email and preview identifiers (clean).
+- **Live call budget:** 12 live Sarvam requests were used for the M4 Voice Lab batch (one per live case, no retries). No mocked UI path or test made a live call. Credit balance was not checked.
+
+**M3 live production (earlier on 27 December 2026, IST — retained):**
 
 - Routes: `GET /`, `/insights`, `/rules`, `/manifest.webmanifest` return 200 over HTTPS; the deployment manifest registers `/api/voice` at 120 s and `/api/coach` + `/api/transcribe` at 60 s (Node.js 26.x, `iad1`).
 - **Marathi flow (headless Chrome, 390×844; language picked on `/rules`, then example `Swiggy ₹480`):** it was ~00:30 IST, so the rule engine chose `late_night_food` (10 minutes) — correct. `POST /api/coach` 200, `usedFallback: false`, language `mr`, confidence 0.95, Devanagari line; `POST /api/voice` 200, `audio/wav`, latest tier, `latencyMs` 3,744, `warnings: []`; clicking play showed “बोलत आहे…”. Start pause showed the 09:59 countdown and kept the payment button disabled; Skip produced the Marathi receipt and the jar showed ₹480 (10% of the ₹5,000 default goal), persisted after reload.
@@ -247,14 +302,14 @@ docs/M3_LAUNCH_PACK.md     M3 status, remaining human steps, post #3 copy
 - **Secret scan:** production HTML and static JS/CSS for `/`, `/insights` and `/rules` (12 assets, all 200), the local `.next/static` bundle, `public/`, the tracked worktree, and the git tree were scanned for 10 non-public values from `.env.local` and the local preview notes (API key, TTS model ID, English/Hindi/Marathi/Bengali speaker IDs, preview docs URL). Zero hits; only the public `https://docs.sarvam.ai` link matched a preview-note URL pattern in tracked docs/tests.
 - **Live call budget:** 5 live Sarvam API requests were used for M3 verification (Marathi coach + voice, Bengali coach + voice, Bengali recap voice), in addition to the 18 M2 requests on 26 December.
 
-**Still not verified (human actions):** a physical phone over HTTPS with its real microphone, audible output on a phone, iOS Safari MediaRecorder, PWA "Add to Home Screen" install, and a native-speaker review of the Marathi/Bengali copy and voices. Copy, fields, and short phone test scripts are in `docs/M2_LAUNCH_PACK.md` and `docs/M3_LAUNCH_PACK.md`.
+**Still not verified (human actions):** a physical phone over HTTPS with its real microphone, audible output on a phone, iOS Safari MediaRecorder, PWA "Add to Home Screen" install, a native-speaker review of the Marathi/Bengali copy and voices, and a human listening pass with 1–5 ratings for the 12 Voice Lab clips. The Tally feedback form has not been submitted, no demo video has been recorded, and the final entry has not been submitted. Copy, fields and short phone test scripts are in `docs/M2_LAUNCH_PACK.md`, `docs/M3_LAUNCH_PACK.md` and `docs/M4_LAUNCH_PACK.md`; the feedback draft is `docs/MODEL_FEEDBACK_DRAFT.md`.
 
 **M2 verification (26 December 2026, IST — retained):** production English and Hindi live loops; WebM/Opus MediaRecorder and iOS-style fragmented AAC `.m4a` through `/api/transcribe`; missing amount → 422; real 60-second countdown lock/unlock and jar persistence; permission denied, manual stop, 25-second auto-stop, failure/retry and mocked pay-anyway sheet checks; secret scans clean. Details and exact numbers remain in git history and `docs/M2_LAUNCH_PACK.md`.
 
-**Leaderboard:** a live-link update was submitted 26 December at ~22:22 IST (review takes about 3 hours; no reviews 12 AM–8 AM IST); approval and any `Building` stage change were not confirmed at this handoff. A follow-up M3 update can mention the live app, four working languages and insights/rules; draft copy is in `docs/M3_LAUNCH_PACK.md`.
+**Leaderboard:** a live-link update was submitted 26 December at ~22:22 IST (review takes about 3 hours; no reviews 12 AM–8 AM IST). Approval of that update and any stage change were not confirmed at this M4 handoff. The agent submitted nothing to the leaderboard for M3 or M4; follow-up fields are in `docs/M3_LAUNCH_PACK.md` and `docs/M4_LAUNCH_PACK.md` if the human wants the newer live build re-reviewed. The Tally feedback form, social-post link form, demo-video upload and final submission are also untouched by the agent.
 
-## What's next (M4 and human steps)
+## What's next (M5 and human steps)
 
-The next build milestone is M4: the `/lab` preview-voice test harness, `docs/MODEL_FEEDBACK_DRAFT.md`, a 60–90 s demo video, and final README/submission evidence. Human steps before or alongside: run the phone script on a real device (now also checking `/insights`, `/rules`, and the Marathi/Bengali flows), await approval of the submitted leaderboard update, publish post #2/#3 and submit the post link, submit product feedback through Tally, record the demo, choose the track, and submit the final entry. Track choice and final submission remain human decisions.
+M5 is final QA and submission. Human steps, in order: (1) run the phone script on a real device, including the `/lab` listening pass and the `/insights`, `/rules`, Marathi and Bengali checks; (2) listen to the 12 Voice Lab clips, add ratings/notes in `/lab`, update `docs/MODEL_FEEDBACK_DRAFT.md` with the export, and submit the official Tally feedback form; (3) record 30–45 s raw clips and edit the 60–90 s demo following `docs/DEMO_SCRIPT.md`, then upload it; (4) publish post #4/#5 and submit a published post link through **Add a social post**; (5) check the leaderboard and submit any approved update; (6) re-check the official hackathon page, FAQ and Discord, choose the final track, and submit the final entry using `docs/FINAL_SUBMISSION_DRAFT.md`; (7) after acceptance, send the `Shipped` update. Track choice and final submission remain human decisions, and the hard deadline is 12:00 AM IST on 30 December 2026 (29 December is the last full day).
 
 Built for the **Sarvam Year-End Hackathon**.

@@ -2,6 +2,8 @@
 
 Status as of **27 December 2026, ~00:45 IST**. M3 is implemented, tested, pushed to `main`, deployed to https://ek-pal.vercel.app, and verified live in a mobile-sized headless browser for the new surfaces and languages. A physical-phone pass, a native-speaker review of the new translations, social post(s), feedback form, demo video and final submission remain human actions.
 
+> **Historical note (27 December 2026, afternoon IST):** M4 has since shipped the `/lab` Voice Lab, TTS warning pass-through, README screenshots/architecture and the feedback, demo and final-submission drafts. See `docs/M4_LAUNCH_PACK.md` and the README verification section. The M3 evidence and phone addendum below remain valid; post #3 drafts are kept for reference.
+
 ## 1. What shipped in M3
 
 | Surface | What it does now |
