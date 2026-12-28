@@ -50,6 +50,9 @@ interface CoachCardProps {
   suggestions: readonly PurchaseSuggestion[];
   onRemember: (kind: MemoryKind) => void;
   rememberedKinds: readonly MemoryKind[];
+  suggestionsAllowed: boolean;
+  onSnoozeSuggestions: () => void;
+  onDisableSuggestions: () => void;
 }
 
 const TIMER_RADIUS = 67;
@@ -153,11 +156,15 @@ function OtherOptionsPanel({
   suggestions,
   onRemember,
   rememberedKinds,
+  onSnooze,
+  onDisable,
 }: {
   language: Language;
   suggestions: readonly PurchaseSuggestion[];
   onRemember: (kind: MemoryKind) => void;
   rememberedKinds: readonly MemoryKind[];
+  onSnooze: () => void;
+  onDisable: () => void;
 }) {
   const [rememberedKind, setRememberedKind] = useState<MemoryKind | null>(
     null,
@@ -165,10 +172,28 @@ function OtherOptionsPanel({
 
   return (
     <div className="coach-options">
-      <h3 className="coach-options-title">
-        <Lightbulb size={16} strokeWidth={2.3} aria-hidden="true" />
-        <span>{translate(language, "suggestionsHeading")}</span>
-      </h3>
+      <div className="coach-options-head">
+        <h3 className="coach-options-title">
+          <Lightbulb size={16} strokeWidth={2.3} aria-hidden="true" />
+          <span>{translate(language, "suggestionsHeading")}</span>
+        </h3>
+        <div className="coach-options-dismiss">
+          <button
+            type="button"
+            className="coach-options-dismiss-btn"
+            onClick={onSnooze}
+          >
+            {translate(language, "suggestionsSnooze")}
+          </button>
+          <button
+            type="button"
+            className="coach-options-dismiss-btn"
+            onClick={onDisable}
+          >
+            {translate(language, "suggestionsTurnOff")}
+          </button>
+        </div>
+      </div>
       {suggestions.length > 0 ? (
         <>
           <p className="coach-options-hint">
@@ -255,6 +280,9 @@ export function CoachCard({
   suggestions,
   onRemember,
   rememberedKinds,
+  suggestionsAllowed,
+  onSnoozeSuggestions,
+  onDisableSuggestions,
 }: CoachCardProps) {
   const hasPause = result.pauseSeconds > 0;
   const complete = stage === "waiting" && remainingSeconds <= 0;
@@ -327,12 +355,17 @@ export function CoachCard({
         />
       ) : null}
 
-      {stage === "coach" && !overriddenNeed && result.kind !== "need" ? (
+      {stage === "coach" &&
+      !overriddenNeed &&
+      result.kind !== "need" &&
+      suggestionsAllowed ? (
         <OtherOptionsPanel
           language={language}
           suggestions={suggestions}
           onRemember={onRemember}
           rememberedKinds={rememberedKinds}
+          onSnooze={onSnoozeSuggestions}
+          onDisable={onDisableSuggestions}
         />
       ) : null}
 

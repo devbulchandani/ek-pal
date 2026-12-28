@@ -301,6 +301,16 @@ const en = {
   memoryCleared: "Memory cleared.",
   memoryStayNote:
     "Check-ins stay here until you forget them or clear this browser. Reset jar clears pause history separately.",
+  suggestionsSnooze: "Snooze 4 hours",
+  suggestionsTurnOff: "Turn off suggestions",
+  suggestionsTurnOn: "Turn on suggestions",
+  suggestionsShowNow: "Show now",
+  suggestionsSettingHeading: "Savings suggestions",
+  suggestionsSettingBody:
+    "Optional ideas from your own check-ins and pause history. They never block a payment, and you can pause or switch them off.",
+  suggestionsSettingOn: "Suggestions are on.",
+  suggestionsSettingOff: "Suggestions are off. Your pause flow and memory still work.",
+  suggestionsSnoozed: "Suggestions are snoozed until {time}.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -587,6 +597,16 @@ const hi: Record<TranslationKey, string> = {
   memoryCleared: "यादें मिट गईं।",
   memoryStayNote:
     "चेक-इन तब तक रहते हैं जब तक आप उन्हें भूलें या ब्राउज़र साफ़ करें। जार रीसेट से पल इतिहास अलग से साफ़ होता है।",
+  suggestionsSnooze: "4 घंटे के लिए टालें",
+  suggestionsTurnOff: "सुझाव बंद करें",
+  suggestionsTurnOn: "सुझाव चालू करें",
+  suggestionsShowNow: "अभी दिखाएँ",
+  suggestionsSettingHeading: "बचत के सुझाव",
+  suggestionsSettingBody:
+    "आपके अपने चेक-इन और पॉज़ इतिहास से वैकल्पिक सुझाव। ये भुगतान कभी नहीं रोकते; आप इन्हें टाल या बंद कर सकते हैं।",
+  suggestionsSettingOn: "सुझाव चालू हैं।",
+  suggestionsSettingOff: "सुझाव बंद हैं। आपका पॉज़ फ़्लो और यादें फिर भी काम करती हैं।",
+  suggestionsSnoozed: "{time} तक सुझाव टाले गए हैं।",
 };
 
 const mr: Record<TranslationKey, string> = {
@@ -872,6 +892,16 @@ const mr: Record<TranslationKey, string> = {
   memoryCleared: "आठवणी मिटल्या.",
   memoryStayNote:
     "तुम्ही विसरा किंवा ब्राउझर साफ करेपर्यंत चेक-इन इथे राहतात. जार रीसेटने पल इतिहास वेगळा साफ होतो.",
+  suggestionsSnooze: "4 तासांसाठी पुढे ढकला",
+  suggestionsTurnOff: "सूचना बंद करा",
+  suggestionsTurnOn: "सूचना सुरू करा",
+  suggestionsShowNow: "आता दाखवा",
+  suggestionsSettingHeading: "बचत सूचना",
+  suggestionsSettingBody:
+    "तुमच्या स्वतःच्या चेक-इन आणि पॉझ इतिहासावरून ऐच्छिक सूचना. या कधीही पेमेंट थांबवत नाहीत; तुम्ही या पुढे ढकलू किंवा बंद करू शकता.",
+  suggestionsSettingOn: "सूचना सुरू आहेत.",
+  suggestionsSettingOff: "सूचना बंद आहेत. तुमचा पॉझ प्रवाह आणि आठवणी तरीही काम करतात.",
+  suggestionsSnoozed: "{time} पर्यंत सूचना पुढे ढकलल्या आहेत.",
 };
 
 const bn: Record<TranslationKey, string> = {
@@ -1152,6 +1182,16 @@ const bn: Record<TranslationKey, string> = {
   memoryCleared: "স্মৃতি মুছে গেছে।",
   memoryStayNote:
     "আপনি না ভোলা পর্যন্ত বা ব্রাউজার পরিষ্কার না করা পর্যন্ত চেক-ইন এখানে থাকে। জার রিসেট আলাদাভাবে বিরতির ইতিহাস মুছে দেয়।",
+  suggestionsSnooze: "4 ঘণ্টার জন্য স্নুজ করুন",
+  suggestionsTurnOff: "পরামর্শ বন্ধ করুন",
+  suggestionsTurnOn: "পরামর্শ চালু করুন",
+  suggestionsShowNow: "এখনই দেখান",
+  suggestionsSettingHeading: "সঞ্চয়ের পরামর্শ",
+  suggestionsSettingBody:
+    "আপনার নিজের চেক-ইন ও পজ ইতিহাস থেকে ঐচ্ছিক পরামর্শ। এগুলো কখনও পেমেন্ট আটকায় না; আপনি স্নুজ বা বন্ধ করতে পারেন।",
+  suggestionsSettingOn: "পরামর্শ চালু আছে।",
+  suggestionsSettingOff: "পরামর্শ বন্ধ আছে। আপনার পজ ফ্লো ও স্মৃতি তবুও কাজ করে।",
+  suggestionsSnoozed: "{time} পর্যন্ত পরামর্শ স্নুজ করা আছে।",
 };
 
 const dictionaries: Record<Language, Record<TranslationKey, string>> = {

@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import {
   Check,
   CircleAlert,
   Info,
   Languages,
+  Lightbulb,
   RotateCcw,
   Target,
   Volume2,
@@ -21,11 +28,46 @@ import {
 } from "@/lib/i18n";
 import { commitLedgerState, resetLedgerState, useLedgerState } from "@/lib/ledger-store";
 import { goalInputValue, parseGoalInput } from "@/lib/settings";
+import {
+  formatSnoozeTime,
+  isSuggestionSuppressed,
+} from "@/lib/suggestion-prefs";
+import {
+  setSuggestionsEnabled,
+  showSuggestionsNow,
+  snoozeSuggestions,
+  useSuggestionPrefs,
+} from "@/lib/suggestion-prefs-store";
 import type { Language } from "@/lib/types";
+
+function subscribeToMinute(onChange: () => void): () => void {
+  const timer = window.setInterval(onChange, 60_000);
+  return () => window.clearInterval(timer);
+}
+
+function currentMinute(): number {
+  return Math.floor(Date.now() / 60_000) * 60_000;
+}
 
 export function RulesView() {
   const store = useLedgerState();
+  const suggestionPrefs = useSuggestionPrefs();
+  const nowMs = useSyncExternalStore(
+    subscribeToMinute,
+    currentMinute,
+    () => 0,
+  );
   const language = store.language;
+  const snoozedActive =
+    suggestionPrefs.enabled &&
+    isSuggestionSuppressed(suggestionPrefs, nowMs);
+  const suggestionsStatus = !suggestionPrefs.enabled
+    ? translate(language, "suggestionsSettingOff")
+    : snoozedActive
+      ? translate(language, "suggestionsSnoozed", {
+          time: formatSnoozeTime(suggestionPrefs.snoozedUntil, language),
+        })
+      : translate(language, "suggestionsSettingOn");
 
   const goalInputRef = useRef<HTMLInputElement>(null);
   const [goalMessage, setGoalMessage] = useState<"saved" | "invalid" | null>(
@@ -275,6 +317,74 @@ export function RulesView() {
               {translate(language, "settingsVoiceBody")}
             </p>
             <p className="settings-note">{translate(language, "footerDisclaimer")}</p>
+          </section>
+
+          <section className="ink-card settings-card" aria-labelledby="suggestions-title">
+            <h2
+              id="suggestions-title"
+              className="flex items-center gap-2 font-display text-[1.45rem] font-semibold leading-tight tracking-[-0.02em] text-ink"
+            >
+              <span className="settings-icon" aria-hidden="true">
+                <Lightbulb size={17} strokeWidth={2.4} />
+              </span>
+              {translate(language, "suggestionsSettingHeading")}
+            </h2>
+            <p className="settings-intro mt-2">
+              {translate(language, "suggestionsSettingBody")}
+            </p>
+            <p
+              className="settings-note mt-2"
+              role="status"
+              aria-live="polite"
+            >
+              {suggestionsStatus}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              {!suggestionPrefs.enabled ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setSuggestionsEnabled(true)}
+                >
+                  <Lightbulb size={16} strokeWidth={2.4} aria-hidden="true" />
+                  {translate(language, "suggestionsTurnOn")}
+                </button>
+              ) : snoozedActive ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => showSuggestionsNow()}
+                  >
+                    {translate(language, "suggestionsShowNow")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setSuggestionsEnabled(false)}
+                  >
+                    {translate(language, "suggestionsTurnOff")}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => snoozeSuggestions()}
+                  >
+                    {translate(language, "suggestionsSnooze")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setSuggestionsEnabled(false)}
+                  >
+                    {translate(language, "suggestionsTurnOff")}
+                  </button>
+                </>
+              )}
+            </div>
           </section>
 
           <section className="ink-card settings-card" aria-labelledby="reset-title">

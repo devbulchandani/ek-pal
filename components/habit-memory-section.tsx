@@ -30,6 +30,8 @@ import {
   forgetMemory,
   useMemoryState,
 } from "@/lib/memory-store";
+import { isSuggestionSuppressed } from "@/lib/suggestion-prefs";
+import { useSuggestionPrefs } from "@/lib/suggestion-prefs-store";
 
 const RECENT_MEMORY_LIMIT = 6;
 
@@ -49,6 +51,7 @@ function currentMinute(): number {
 export function HabitMemorySection() {
   const store = useLedgerState();
   const memory = useMemoryState();
+  const suggestionPrefs = useSuggestionPrefs();
   const nowMs = useSyncExternalStore(
     subscribeToMinute,
     currentMinute,
@@ -63,6 +66,7 @@ export function HabitMemorySection() {
     () => summarizeHabits(store.records, memory.events, nowMs),
     [store.records, memory.events, nowMs],
   );
+  const showTips = !isSuggestionSuppressed(suggestionPrefs, nowMs);
   const loggedKinds = useMemo(
     () => memoryKindsToday(memory.events, nowMs),
     [memory.events, nowMs],
@@ -163,7 +167,7 @@ export function HabitMemorySection() {
         )}
       </div>
 
-      {summary.sameDayRepeat || summary.groceriesToday ? (
+      {showTips && (summary.sameDayRepeat || summary.groceriesToday) ? (
         <div className="habit-foryou">
           <h3 className="habit-subhead">
             <Lightbulb size={16} strokeWidth={2.3} aria-hidden="true" />

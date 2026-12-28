@@ -61,6 +61,12 @@ import {
   useMemoryState,
 } from "@/lib/memory-store";
 import { RULE_LABELS } from "@/lib/rules";
+import { isSuggestionSuppressed } from "@/lib/suggestion-prefs";
+import {
+  setSuggestionsEnabled,
+  snoozeSuggestions,
+  useSuggestionPrefs,
+} from "@/lib/suggestion-prefs-store";
 import {
   appendRecord,
 } from "@/lib/storage";
@@ -169,6 +175,7 @@ function AnalyzingCard({
 export function PauseApp() {
   const store = useLedgerState();
   const memory = useMemoryState();
+  const suggestionPrefs = useSuggestionPrefs();
   const nowMs = useSyncExternalStore(
     subscribeToMinute,
     currentMinute,
@@ -233,9 +240,18 @@ export function PauseApp() {
     () => memoryKindsToday(memory.events, nowMs),
     [memory.events, nowMs],
   );
+  const suggestionsAllowed = !isSuggestionSuppressed(suggestionPrefs, nowMs);
 
   function handleRemember(kind: MemoryKind): void {
     addMemory(kind);
+  }
+
+  function handleSnoozeSuggestions(): void {
+    snoozeSuggestions();
+  }
+
+  function handleDisableSuggestions(): void {
+    setSuggestionsEnabled(false);
   }
 
   useEffect(() => {
@@ -846,6 +862,9 @@ export function PauseApp() {
                 suggestions={purchaseSuggestions}
                 onRemember={handleRemember}
                 rememberedKinds={rememberedKinds}
+                suggestionsAllowed={suggestionsAllowed}
+                onSnoozeSuggestions={handleSnoozeSuggestions}
+                onDisableSuggestions={handleDisableSuggestions}
               />
             ) : null}
 
